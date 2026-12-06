@@ -2,6 +2,16 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { flashSaleApi } from '../api/flashSaleApi';
 
+const formatDateTime = value => {
+  if (!value) return '';
+
+  const date = new Date(value);
+  const offset = date.getTimezoneOffset();
+  const local = new Date(date.getTime() - offset * 60000);
+
+  return local.toISOString().slice(0, 16);
+};
+
 export const useFlashSaleForm = ({
   flashSale,
   onClose,
@@ -34,18 +44,6 @@ export const useFlashSaleForm = ({
       isActive: flashSale.isActive
     });
   }, [flashSale]);
-
-  const formatDateTime = value => {
-    if (!value) return '';
-
-    const date = new Date(value);
-
-    const offset = date.getTimezoneOffset();
-
-    const local = new Date(date.getTime() - offset * 60000);
-
-    return local.toISOString().slice(0, 16);
-  };
 
   const handleChange = e => {
     const { name, value, type, checked } = e.target;

@@ -1,5 +1,3 @@
-import React from 'react';
-
 import Pagination from '../../../../shared/components/Pagination';
 
 const FlashSalePagination = (props) => {

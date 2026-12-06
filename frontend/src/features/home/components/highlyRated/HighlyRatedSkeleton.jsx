@@ -1,5 +1,3 @@
-import React from 'react';
-
 const HighlyRatedSkeleton = () => {
   return (
     <section className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">

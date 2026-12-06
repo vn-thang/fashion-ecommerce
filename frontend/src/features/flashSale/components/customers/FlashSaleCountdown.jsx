@@ -1,7 +1,13 @@
-import React, {
+import {
   useState,
   useEffect
 } from 'react';
+
+const Box = ({ value }) => (
+  <div className="w-14 h-14 rounded-lg bg-white text-red-600 flex items-center justify-center font-bold text-2xl">
+    {value}
+  </div>
+);
 
 const FlashSaleCountdown = ({
   endDate
@@ -65,12 +71,6 @@ const FlashSaleCountdown = ({
       clearInterval(interval);
 
   }, [endDate]);
-
-  const Box = ({ value }) => (
-    <div className="w-14 h-14 rounded-lg bg-white text-red-600 flex items-center justify-center font-bold text-2xl">
-      {value}
-    </div>
-  );
 
   return (
     <div>

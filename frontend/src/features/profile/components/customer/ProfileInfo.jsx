@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Input from '../../../../shared/components/Input';
 import Button from '../../../../shared/components/Button';
 import ImageUpload from '../../../../shared/components/ImageUpload'; 

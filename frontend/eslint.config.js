@@ -18,4 +18,34 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    files: ['public/firebase-messaging-sw.js'],
+    languageOptions: {
+      globals: {
+        ...globals.serviceworker,
+        firebase: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['**/*.{js,jsx}'],
+    rules: {
+      // Current data-loading effects set loading state synchronously; keep this advisory during migration.
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-refresh/only-export-components': [
+        'error',
+        {
+          allowConstantExport: true,
+          allowExportNames: [
+            'useAuth',
+            'useCart',
+            'useCustomerChatContext',
+            'useSocket',
+            'NotificationContext',
+            'useNotificationContext',
+          ],
+        },
+      ],
+    },
+  },
 ])

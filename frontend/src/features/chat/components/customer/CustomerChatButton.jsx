@@ -1,5 +1,3 @@
-import React from 'react';
-
 const formatLastSeen = date => {
   if (!date) return 'Không rõ';
 

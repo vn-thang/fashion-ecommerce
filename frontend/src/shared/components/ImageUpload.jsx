@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import imageCompression from 'browser-image-compression';
 
 const ImageUpload = ({ 

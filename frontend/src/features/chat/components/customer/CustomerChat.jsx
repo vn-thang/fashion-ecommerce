@@ -1,4 +1,3 @@
-import React from 'react';
 import ChatMessageList from '../ChatMessageList';
 import ChatInput from '../ChatInput';
 
@@ -96,15 +95,7 @@ const CustomerChat = ({
               {conversation.store?.storeName || 'FashionHub'}
             </h3>
 
-           <div className="flex items-center gap-1.5">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isAdminOnline
-                  ? 'bg-emerald-500'
-                  : 'bg-gray-300'
-              }`}
-            />
-
+           <div>
             <p className="text-[11px] text-gray-400">
               {isAdminOnline
                 ? 'Đang hoạt động'

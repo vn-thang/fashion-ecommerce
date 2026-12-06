@@ -77,7 +77,7 @@ export const useAdminPayments = () => {
       if (res?.success && res?.data) {
         setSelectedPayment(res.data);
       }
-    } catch (err) {
+    } catch {
       toast.error('Không tìm thấy thông tin thanh toán');
       setIsModalOpen(false);
     } finally {

@@ -1,5 +1,3 @@
-import React from 'react';
-
 const OrderHeader = ({ order, statusConfig, formatDate }) => {
   const currentStatus = statusConfig[order.status] || { label: order.status, color: 'text-gray-800', bg: 'bg-gray-100' };
 

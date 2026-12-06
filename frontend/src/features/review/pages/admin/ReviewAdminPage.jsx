@@ -1,4 +1,3 @@
-import React from 'react';
 import ReviewHeader from '../../components/admin/ReviewHeader';
 import ReviewTable from '../../components/admin/ReviewTable';
 import ReviewReplyModal from '../../components/admin/ReviewReplyModal';

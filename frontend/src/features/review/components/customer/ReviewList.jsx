@@ -1,4 +1,3 @@
-import React from 'react';
 import { useCustomerReviews } from '../../hooks/useCustomerReviews';
 import ReviewItem from './ReviewItem';
 import Button from '../../../../shared/components/Button';

@@ -1,4 +1,3 @@
-import React from 'react';
 import Button from '../../../../shared/components/Button';
 import Pagination from '../../../../shared/components/Pagination';
 import FlashSaleStatusBadge from './FlashSaleStatusBadge';

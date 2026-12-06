@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { cartApi } from '../api/cartApi';
 import { useAuth } from '../../auth/store/authContext'; 
 
@@ -63,7 +63,7 @@ export const CartProvider = ({ children }) => {
     try {
       const res = await cartApi.removeItem(itemId);
       if (res.success) setCart(res.data);
-    } catch (error) {
+    } catch {
       alert('Lỗi khi xóa sản phẩm');
     }
   };

@@ -1,5 +1,3 @@
-import React from 'react';
-
 const TABS = [
   { id: '', label: 'Tất cả' },
   { id: 'PENDING', label: 'Chờ xác nhận' },

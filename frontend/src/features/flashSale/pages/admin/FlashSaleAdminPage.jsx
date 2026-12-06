@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import FlashSaleHeader from '../../components/admin/FlashSaleHeader';
 import FlashSaleStats from '../../components/admin/FlashSaleStats';

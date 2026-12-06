@@ -11,8 +11,8 @@ export const useHome = () => {
   const [newestProducts, setNewestProducts] = useState([]);
   const [highlyRatedProducts, setHighlyRatedProducts] = useState([]);
 
-  const [categories, setCategories] = useState([]);
-  const [recommendProducts, setRecommendProducts] = useState([]);
+  const categories = [];
+  const recommendProducts = [];
 
   const fetchHomeData = async () => {
     setLoading(true);

@@ -1,4 +1,3 @@
-import React from 'react';
 import Button from '../../../../shared/components/Button';
 import { useProductVariantAdmin } from '../../hooks/useProductVariantAdmin';
 import VariantStockAdjustmentModal from './VariantStockAdjustmentModal';

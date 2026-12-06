@@ -1,5 +1,3 @@
-import React from 'react';
-
 import ReturnHeader from '../../components/admin/ReturnHeader';
 import ReturnTable from '../../components/admin/ReturnTable';
 import ReturnDetailModal from '../../components/admin/ReturnDetailModal';

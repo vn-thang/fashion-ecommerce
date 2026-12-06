@@ -1,4 +1,3 @@
-import React from 'react';
 import Modal from '../../../../shared/components/Modal';
 import AuditLogHeader from '../../components/admin/AuditLogHeader';
 import AuditLogFilter from '../../components/admin/AuditLogFilter';

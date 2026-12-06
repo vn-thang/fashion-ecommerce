@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { useAuth } from '../../../auth/store/authContext';
 
 import CustomerChat from './CustomerChat';
@@ -8,20 +6,7 @@ import CustomerChatButton from './CustomerChatButton';
 import { useCustomerChat } from '../../hooks/useCustomerChat';
 import { useCustomerChatContext } from '../../context/CustomerChatContext';
 
-const CustomerChatWidget = () => {
-  const { user } = useAuth();
-
-  const {
-    isOpen,
-    toggleChat
-  } = useCustomerChatContext();
-
-  const currentUserId = user?.id;
-
-  if (!currentUserId || user?.role === 'Admin') {
-    return null;
-  }
-
+const CustomerChatContent = ({ currentUserId, isOpen, toggleChat }) => {
   const chat = useCustomerChat({
     currentUserId,
     isOpen
@@ -59,6 +44,24 @@ const CustomerChatWidget = () => {
 
       </div>
     </>
+  );
+};
+
+const CustomerChatWidget = () => {
+  const { user } = useAuth();
+  const { isOpen, toggleChat } = useCustomerChatContext();
+  const currentUserId = user?.id;
+
+  if (!currentUserId || user?.role === 'Admin') {
+    return null;
+  }
+
+  return (
+    <CustomerChatContent
+      currentUserId={currentUserId}
+      isOpen={isOpen}
+      toggleChat={toggleChat}
+    />
   );
 };
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import AdminChat from '../../components/admin/AdminChat';
 
 const ChatPage = () => {

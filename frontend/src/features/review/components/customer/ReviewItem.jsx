@@ -1,5 +1,3 @@
-import React from 'react';
-
 const ReviewItem = ({ review }) => {
   const renderStars = (rating) => {
     return [...Array(5)].map((_, index) => (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import BannerHeader from '../../components/admin/BannerHeader';
 import BannerList from '../../components/admin/BannerList';

@@ -1,5 +1,3 @@
-import React from 'react';
-
 const FIELD_LABELS = {
   quantity: 'Số lượng',
   stockQuantity: 'Số lượng tồn kho',

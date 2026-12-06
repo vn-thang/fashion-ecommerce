@@ -7,6 +7,17 @@ import { useSearchParams } from 'react-router-dom';
 const DEFAULT_PAGINATION = { currentPage: 1, totalPages: 1, totalItems: 0, limit: 10 };
 const TYPING_DELAY = 1500;
 
+const sortConversationsByLatestMessage = conversations =>
+  [...conversations].sort((a, b) => {
+    const aTimestamp = Date.parse(a.lastMessageAt || '');
+    const bTimestamp = Date.parse(b.lastMessageAt || '');
+
+    return (
+      (Number.isNaN(bTimestamp) ? 0 : bTimestamp) -
+      (Number.isNaN(aTimestamp) ? 0 : aTimestamp)
+    );
+  });
+
 export const useAdminChat = currentUserId => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [conversations, setConversations] = useState([]);
@@ -57,7 +68,7 @@ useEffect(() => {
 
   useEffect(() => {
     currentConversationIdRef.current = conversation?.id || null;
-  }, [conversation?.id]);
+  }, [conversation]);
 
   const updateUserPresence = useCallback((data, isOnline) => {
     if (!data?.userId) return;
@@ -241,41 +252,43 @@ const handleNewMessage = useCallback(message => {
   });
 
   setConversations(prev =>
-    prev.map(item => {
-      if (item.id !== message.conversationId) {
-        return item;
-      }
+    sortConversationsByLatestMessage(
+      prev.map(item => {
+        if (item.id !== message.conversationId) {
+          return item;
+        }
 
-      const currentUnreadCount =
-        Number(item.unreadCount) || 0;
+        const currentUnreadCount =
+          Number(item.unreadCount) || 0;
 
-      let unreadCount = currentUnreadCount;
+        let unreadCount = currentUnreadCount;
 
-      if (!isMine && !isCurrentConversation) {
-        unreadCount += 1;
-      }
+        if (!isMine && !isCurrentConversation) {
+          unreadCount += 1;
+        }
 
-      if (isCurrentConversation) {
-        unreadCount = 0;
-      }
-      return {
-        ...item,
-        lastMessageAt: message.createdAt,
-        messages: [
-          {
-            id: message.id,
-            content: message.content,
-            type: message.type,
-            status: message.status,
-            senderId: message.senderId,
-            attachmentUrl: message.attachmentUrl,
-            attachmentName: message.attachmentName,
-            createdAt: message.createdAt
-          }
-        ],
-        unreadCount
-      };
-    })
+        if (isCurrentConversation) {
+          unreadCount = 0;
+        }
+        return {
+          ...item,
+          lastMessageAt: message.createdAt,
+          messages: [
+            {
+              id: message.id,
+              content: message.content,
+              type: message.type,
+              status: message.status,
+              senderId: message.senderId,
+              attachmentUrl: message.attachmentUrl,
+              attachmentName: message.attachmentName,
+              createdAt: message.createdAt
+            }
+          ],
+          unreadCount
+        };
+      })
+    )
   );
   if (
     isCurrentConversation &&
@@ -330,7 +343,11 @@ const handleNewMessage = useCallback(message => {
       const res = await chatAdminApi.getAllConversations(filters);
       if (!res.success) return;
 
-      setConversations(res.data.conversations || []);
+      setConversations(
+        sortConversationsByLatestMessage(
+          res.data.conversations || []
+        )
+      );
       setPagination(res.data.pagination || DEFAULT_PAGINATION);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Không tải được danh sách cuộc trò chuyện.');
@@ -394,14 +411,14 @@ useEffect(() => {
     typingTimersRef.current[currentUserId] = setTimeout(() => {
       stopTyping(conversation.id);
     }, TYPING_DELAY);
-  }, [conversation?.id, currentUserId, startTyping, stopTyping]);
+  }, [conversation, currentUserId, startTyping, stopTyping]);
 
   const handleTypingStop = useCallback(() => {
     if (!conversation?.id) return;
 
     clearTimeout(typingTimersRef.current[currentUserId]);
     stopTyping(conversation.id);
-  }, [conversation?.id, currentUserId, stopTyping]);
+  }, [conversation, currentUserId, stopTyping]);
 
   const sendMessage = useCallback(content => {
     return new Promise(resolve => {
@@ -429,7 +446,7 @@ useEffect(() => {
         resolve(true);
       });
     });
-  }, [conversation?.id, socketSendMessage, handleTypingStop]);
+  }, [conversation, socketSendMessage, handleTypingStop]);
 
   const sendAttachment = useCallback(async file => {
     if (!conversation?.id || !file) return false;
@@ -470,7 +487,7 @@ useEffect(() => {
     } finally {
       setUploading(false);
     }
-  }, [conversation?.id, socketSendMessage, handleTypingStop]);
+  }, [conversation, socketSendMessage, handleTypingStop]);
 
   const readConversation = useCallback(() => {
     if (!conversation?.id) return;
@@ -503,7 +520,7 @@ useEffect(() => {
         prev?.id === conversationId ? { ...prev, unreadCount: 0 } : prev
       );
     });
-  }, [conversation?.id, markAsRead]);
+  }, [conversation, markAsRead]);
 
   const handlePageChange = useCallback(page => {
     if (page < 1 || page > pagination.totalPages || page === filters.page) return;

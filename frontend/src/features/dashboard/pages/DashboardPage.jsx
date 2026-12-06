@@ -1,5 +1,3 @@
-import React from 'react';
-
 import DashboardHeader from '../components/DashboardHeader';
 import DashboardFilter from '../components/DashboardFilter';
 

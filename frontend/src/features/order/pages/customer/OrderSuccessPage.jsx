@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useLocation, Link, Navigate } from 'react-router-dom';
 import { useCart } from '../../../cart/hooks/CartContext';
 import Button from '../../../../shared/components/Button';

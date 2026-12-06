@@ -1,5 +1,3 @@
-import React from 'react';
-
 const getNotificationIcon = type => {
   switch (type) {
     case 'ORDER_CREATED':

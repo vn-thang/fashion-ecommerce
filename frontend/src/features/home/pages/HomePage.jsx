@@ -1,4 +1,3 @@
-import React from 'react';
 import HomeBanner from '../components/banner/HomeBanner';
 import FlashSaleSection from '../components/flashSale/FlashSaleSection';
 import FlashSaleCarousel from '../components/flashSale/FlashSaleCarousel';

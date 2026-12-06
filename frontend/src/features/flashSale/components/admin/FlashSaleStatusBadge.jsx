@@ -1,5 +1,3 @@
-import React from 'react';
-
 const statusConfig = {
   'Đang diễn ra': {
     className: 'bg-green-100 text-green-700'

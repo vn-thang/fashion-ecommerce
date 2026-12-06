@@ -1,5 +1,3 @@
-import React from 'react';
-
 const AuthMessage = ({ type = 'error', children }) => {
   if (!children) return null;
 

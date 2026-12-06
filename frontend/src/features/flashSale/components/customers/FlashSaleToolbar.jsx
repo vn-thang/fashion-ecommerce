@@ -1,5 +1,3 @@
-import React from 'react';
-
 const FlashSaleToolbar = ({ totalProducts, sortBy, onSort }) => {
   return (
     <div className="mb-6 rounded-2xl border border-gray-100 bg-white px-4 py-4 shadow-sm sm:px-6">

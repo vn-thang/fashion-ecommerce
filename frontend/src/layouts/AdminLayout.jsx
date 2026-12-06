@@ -3,7 +3,6 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import {
   Menu,
   ShoppingBag,
-  X,
   ChevronDown,
   LockKeyhole,
   LogOut

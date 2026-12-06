@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import ChatMessageList from '../ChatMessageList';
 import ChatInput from '../ChatInput';
 import { useAdminChat } from '../../hooks/useAdminChat';
@@ -183,13 +183,7 @@ const ChatHeader = ({ conversation, onBack }) => {
             {customer?.fullName || 'Khách hàng'}
           </h2>
 
-          <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
-            <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                isOnline ? 'bg-emerald-500' : 'bg-gray-300'
-              }`}
-            />
-
+          <div className="mt-0.5 min-w-0">
             <p className="truncate text-[11px] text-gray-400 sm:text-xs">
               {isOnline
                 ? 'Đang hoạt động'

@@ -1,5 +1,3 @@
-import React from 'react';
-
 const PAYMENT_STATUS_CONFIG = {
   PENDING: {
     label: 'Chờ thanh toán',

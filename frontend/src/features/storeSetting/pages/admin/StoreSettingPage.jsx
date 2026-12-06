@@ -1,4 +1,3 @@
-import React from 'react';
 import StoreSettingHeader from '../../components/admin/StoreSettingHeader';
 import StoreSettingForm from '../../components/admin/StoreSettingForm';
 import { useStoreSetting } from '../../hooks/useStoreSetting';
@@ -9,7 +8,6 @@ const StoreSettingPage = () => {
     loading,
     saving,
     form,
-    setForm,
     handleChange,
     handleLogoChange,
     handleSubmit

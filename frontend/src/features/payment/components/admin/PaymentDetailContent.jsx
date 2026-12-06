@@ -1,5 +1,3 @@
-import React from 'react';
-
 const PAYMENT_METHOD = {
   COD: 'Thanh toán khi nhận hàng (COD)',
   VNPAY: 'Thanh toán qua VNPAY'

@@ -112,7 +112,7 @@ export const useAdminOrders = () => {
       if (res.success) {
         setSelectedOrder(res.data);
       }
-    } catch (err) {
+    } catch {
       toast.error('Không tìm thấy thông tin đơn hàng.');
       setIsModalOpen(false);
     } finally {

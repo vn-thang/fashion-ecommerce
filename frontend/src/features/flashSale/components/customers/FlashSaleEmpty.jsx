@@ -1,5 +1,3 @@
-import React from 'react';
-
 const FlashSaleEmpty = () => {
   return (
     <div className="bg-white rounded-xl border border-gray-100 py-24 text-center">

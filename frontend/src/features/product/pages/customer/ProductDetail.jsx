@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useProductDetail } from '../../hooks/useProductDetail';
 import ProductGallery from '../../components/customer/ProductGallery';

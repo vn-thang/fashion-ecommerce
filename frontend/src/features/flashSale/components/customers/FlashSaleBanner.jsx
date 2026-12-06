@@ -1,4 +1,3 @@
-import React from 'react';
 import FlashSaleCountdown from './FlashSaleCountdown';
 
 const FlashSaleBanner = ({ flashSale }) => {

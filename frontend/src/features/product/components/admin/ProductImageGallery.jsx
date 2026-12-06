@@ -1,4 +1,3 @@
-import React from 'react';
 import ImageUpload from '../../../../shared/components/ImageUpload';
 import { useProductImages } from '../../hooks/useProductImages';
 

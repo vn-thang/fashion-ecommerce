@@ -1,4 +1,3 @@
-import React from 'react';
 import Input from '../../../shared/components/Input/index';
 import Button from '../../../shared/components/Button/index';
 import { useChangePassword } from '../hooks/useChangePassword';

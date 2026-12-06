@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Modal from '../../../../shared/components/Modal';
 import Input from '../../../../shared/components/Input';
 import Button from '../../../../shared/components/Button';

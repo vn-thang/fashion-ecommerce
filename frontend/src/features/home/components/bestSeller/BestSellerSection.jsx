@@ -1,5 +1,3 @@
-import React from 'react';
-
 import BestSellerHeader from './BestSellerHeader';
 import BestSellerGrid from './BestSellerGrid';
 import BestSellerSkeleton from './BestSellerSkeleton';

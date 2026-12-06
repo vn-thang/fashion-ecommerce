@@ -1,4 +1,3 @@
-import React from 'react';
 import Modal from '../../../shared/components/Modal';
 
 const formatDate = date => {

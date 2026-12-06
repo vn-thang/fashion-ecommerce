@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
 const FlashSaleCard = ({ product }) => {
@@ -13,10 +12,7 @@ const FlashSaleCard = ({ product }) => {
     'https://via.placeholder.com/300x300?text=No+Image';
 
   const minOriginalPrice = Number(product.minOriginalPrice || 0);
-  const maxOriginalPrice = Number(product.maxOriginalPrice || 0);
-
   const minFlashPrice = Number(product.minFlashPrice || 0);
-  const maxFlashPrice = Number(product.maxFlashPrice || 0);
 
   const discount =
     minOriginalPrice > 0

@@ -119,7 +119,7 @@ if (!isMine) {
         : message
     )
   );
-}, [conversation?.id]);
+}, [conversation]);
 
   const handleUserOnline = useCallback(
     data => {
@@ -144,7 +144,7 @@ if (!isMine) {
         lastSeenAt: null
       });
     },
-    [conversation?.participants, currentUserId]
+    [conversation, currentUserId]
   );
 
   const handleUserOffline = useCallback(
@@ -172,7 +172,7 @@ if (!isMine) {
 
       setIsAdminTyping(false);
     },
-    [conversation?.participants, currentUserId]
+    [conversation, currentUserId]
   );
 
   const handleTypingStart = useCallback(
@@ -304,7 +304,7 @@ setPagination(
     if (conversation?.id) {
       loadMessages(conversation.id);
     }
-  }, [conversation?.id, loadMessages]);
+  }, [conversation, loadMessages]);
 
   useEffect(() => {
     if (!conversation?.id || !isConnected) return;
@@ -318,8 +318,8 @@ setPagination(
       stopTyping(conversation.id);
       leaveConversation(conversation.id);
     };
-  }, [
-    conversation?.id,
+    }, [
+    conversation,
     isConnected,
     joinConversation,
     leaveConversation,
@@ -356,7 +356,7 @@ setPagination(
     );
   });
 }, [
-  conversation?.id,
+  conversation,
   isConnected,
   messages,
   currentUserId,
@@ -381,7 +381,7 @@ setPagination(
       }
     );
   }, [
-    conversation?.id,
+    conversation,
     isConnected,
     markAsRead
   ]);
@@ -408,7 +408,7 @@ setPagination(
         stopTyping(conversation.id);
       }, TYPING_DELAY);
   }, [
-    conversation?.id,
+    conversation,
     isConnected,
     startTyping,
     stopTyping
@@ -424,7 +424,7 @@ setPagination(
     isTypingRef.current = false;
     stopTyping(conversation.id);
   }, [
-    conversation?.id,
+    conversation,
     isConnected,
     stopTyping
   ]);
@@ -467,7 +467,7 @@ setPagination(
       });
     },
     [
-      conversation?.id,
+      conversation,
       socketSendMessage,
       handleTypingStopInput
     ]
@@ -534,7 +534,7 @@ setPagination(
       }
     },
     [
-      conversation?.id,
+      conversation,
       socketSendMessage,
       handleTypingStopInput
     ]

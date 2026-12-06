@@ -1,5 +1,3 @@
-import React from 'react';
-
 import FlashSaleCard from './FlashSaleCard';
 
 const FlashSaleGrid = ({

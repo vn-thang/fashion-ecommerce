@@ -1,54 +1,36 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-const FlashSaleHeader = ({ flashSale }) => {
+const calculateTimeLeft = endDate => {
+  if (!endDate) return null;
 
-  const calculateTimeLeft = () => {
-    if (!flashSale?.endDate) return null;
+  const difference = new Date(endDate).getTime() - Date.now();
 
-    const difference =
-      new Date(flashSale.endDate).getTime() - Date.now();
-
-    if (difference <= 0) {
-      return {
-        hours: '00',
-        minutes: '00',
-        seconds: '00'
-      };
-    }
-
-    const hours = Math.floor(
-      difference / (1000 * 60 * 60)
-    );
-
-    const minutes = Math.floor(
-      (difference % (1000 * 60 * 60)) /
-      (1000 * 60)
-    );
-
-    const seconds = Math.floor(
-      (difference % (1000 * 60)) /
-      1000
-    );
-
+  if (difference <= 0) {
     return {
-      hours: String(hours).padStart(2, '0'),
-      minutes: String(minutes).padStart(2, '0'),
-      seconds: String(seconds).padStart(2, '0')
+      hours: '00',
+      minutes: '00',
+      seconds: '00'
     };
-  };
+  }
 
-  const [timeLeft, setTimeLeft] = useState(
-    calculateTimeLeft()
-  );
+  return {
+    hours: String(Math.floor(difference / (1000 * 60 * 60))).padStart(2, '0'),
+    minutes: String(Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0'),
+    seconds: String(Math.floor((difference % (1000 * 60)) / 1000)).padStart(2, '0')
+  };
+};
+
+const FlashSaleHeader = ({ flashSale }) => {
+  const [timeLeft, setTimeLeft] = useState(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setTimeLeft(calculateTimeLeft());
+      setTimeLeft(calculateTimeLeft(flashSale?.endDate));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [flashSale]);
+  }, [flashSale?.endDate]);
 
   const countdown = useMemo(() => {
     if (!timeLeft) return null;
@@ -58,7 +40,7 @@ const FlashSaleHeader = ({ flashSale }) => {
 
         {[timeLeft.hours, timeLeft.minutes, timeLeft.seconds].map(
           (item, index) => (
-            <React.Fragment key={index}>
+            <Fragment key={index}>
               <div className="bg-black text-white rounded px-2 py-1 text-sm font-bold min-w-[36px] text-center">
                 {item}
               </div>
@@ -68,7 +50,7 @@ const FlashSaleHeader = ({ flashSale }) => {
                   :
                 </span>
               )}
-            </React.Fragment>
+            </Fragment>
           )
         )}
 

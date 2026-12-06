@@ -1,4 +1,4 @@
-import React, {
+import {
   createContext,
   useContext,
   useEffect,
@@ -17,6 +17,7 @@ console.log('[SOCKET URL]', SOCKET_URL);
 export const SocketProvider = ({ children }) => {
   const { token } = useAuth();
   const socketRef = useRef(null);
+  const [socket, setSocket] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
@@ -26,6 +27,7 @@ export const SocketProvider = ({ children }) => {
         socketRef.current = null;
       }
 
+      setSocket(null);
       setIsConnected(false);
       return;
     }
@@ -39,13 +41,14 @@ export const SocketProvider = ({ children }) => {
     });
 
     socketRef.current = socket;
+    setSocket(socket);
 
     socket.on('connect', () => {  console.log('[SOCKET CONNECTED]', socket.id);
 
       setIsConnected(true);
     });
 
-    socket.on('disconnect', reason => {
+    socket.on('disconnect', () => {
       setIsConnected(false);
     });
 
@@ -65,6 +68,9 @@ export const SocketProvider = ({ children }) => {
         socketRef.current = null;
       }
 
+      setSocket(currentSocket =>
+        currentSocket === socket ? null : currentSocket
+      );
       setIsConnected(false);
     };
   }, [token]);
@@ -76,13 +82,14 @@ export const SocketProvider = ({ children }) => {
 
     socketRef.current.disconnect();
     socketRef.current = null;
+    setSocket(null);
     setIsConnected(false);
   };
 
   return (
     <SocketContext.Provider
       value={{
-        socket: socketRef.current,
+        socket,
         isConnected,
         disconnectSocket
       }}

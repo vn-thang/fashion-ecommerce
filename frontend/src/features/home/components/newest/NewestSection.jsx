@@ -1,4 +1,3 @@
-import React from 'react';
 import NewestHeader from './NewestHeader';
 import NewestCarousel from './NewestCarousel';
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import Button from '../../../../shared/components/Button/index';
 import Pagination from '../../../../shared/components/Pagination/index';

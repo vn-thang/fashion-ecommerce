@@ -1,63 +1,72 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { Suspense } from 'react';
+import { createBrowserRouter } from 'react-router-dom';
+import ProtectedRoute from './ProtectedRoute';
 
-import LoginPage from '../features/auth/pages/LoginPage';
-import RegisterPage from '../features/auth/pages/RegisterPage';
-import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage';
-import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage';
-import CategoryPage from '../features/category/pages/admin/CategoryPage';
 import AdminLayout from '../layouts/AdminLayout';
-import BrandPage from '../features/brand/pages/admin/BrandPage';
-import ProductPage from '../features/product/pages/admin/ProductPage';
 import MainLayout from '../layouts/MainLayout';
-import CustomerHome from '../features/product/pages/customer/CustomerHome';
-import HomePage from '../features/home/pages/HomePage';
-import ProductDetail from '../features/product/pages/customer/ProductDetail';
-import CartPage from '../features/cart/pages/CartPage';
 import { CartProvider } from '../features/cart/hooks/CartContext';
 import AccountLayout from '../layouts/AccountLayout';
-import ProfilePage from '../features/profile/pages/customer/ProfilePage';
-import AddressPage from '../features/profile/pages/customer/AddressPage';
-import CouponPage from '../features/coupon/pages/admin/CouponPage';
-import CheckoutPage from '../features/order/pages/customer/CheckoutPage';
-import OrderSuccessPage from '../features/order/pages/customer/OrderSuccessPage';
-import { useAuth } from '../features/auth/store/authContext';
-import AdminOrderPage from '../features/order/pages/admin/AdminOrderPage';
-import MyOrdersPage from '../features/order/pages/customer/MyOrdersPage';
-import OrderDetailPage from '../features/order/pages/customer/OrderDetailPage';
-import ReviewAdminPage from '../features/review/pages/admin/ReviewAdminPage';
-import StoreSettingPage from '../features/storeSetting/pages/admin/StoreSettingPage';
-import BannerPage from '../features/banner/pages/admin/BannerPage';
-import FlashSaleAdminPage from '../features/flashSale/pages/admin/FlashSaleAdminPage';
-import FlashSaleVariantPage from '../features/flashSale/pages/admin/FlashSaleVariantPage';
-import FlashSalePage from '../features/flashSale/pages/customers/FlashSalePage';
-import PaymentReturnPage from '../features/payment/pages/customers/PaymentReturnPage';
-import AdminPaymentPage from '../features/payment/pages/admin/AdminPaymentPage';
-import InventoryPage from '../features/inventory/pages/admin/InventoryPage';
-import UserPage from '../features/profile/pages/admin/UserPage';
-import DashBoardPage from '../features/dashboard/pages/DashboardPage';
-import AuditLogPage from '../features/auditLog/pages/admin/AuditLogPage';
-import NotificationPage from '../features/notification/pages/customer/NotificationPage';
-import AdminNotificationPage from '../features/notification/pages/admin/AdminNotificationPage';
-import ChatAdminPage from '../features/chat/pages/admin/ChatAdminPage';
-import ChangePasswordPage from '../features/auth/pages/ChangePasswordPage';
-import VerifyEmailPage from '../features/auth/pages/VerifyEmailPage';
-import HelpPage from '../features/policy/pages/HelpPage';
-import ShippingPolicyPage from '../features/policy/pages/ShippingPolicyPage';
-import RefundPolicyPage from '../features/policy/pages/RefundPolicyPage';
-import PrivacyPage from '../features/policy/pages/PrivacyPage';
-import TermsPage from '../features/policy/pages/TermsPage';
-import ReturnManagementPage from '../features/return/pages/admin/ReturnManagementPage';
-import ReturnPage from '../features/return/pages/customer/ReturnPage';
+import {
+  AddressPage,
+  AdminNotificationPage,
+  AdminOrderPage,
+  AdminPaymentPage,
+  AuditLogPage,
+  BannerPage,
+  BrandPage,
+  CartPage,
+  CategoryPage,
+  ChangePasswordPage,
+  ChatAdminPage,
+  CheckoutPage,
+  CouponPage,
+  CustomerHome,
+  DashBoardPage,
+  FlashSaleAdminPage,
+  FlashSalePage,
+  FlashSaleVariantPage,
+  ForgotPasswordPage,
+  HelpPage,
+  HomePage,
+  InventoryPage,
+  LoginPage,
+  MyOrdersPage,
+  NotificationPage,
+  OrderDetailPage,
+  OrderSuccessPage,
+  PaymentReturnPage,
+  PrivacyPage,
+  ProductDetail,
+  ProductPage,
+  ProfilePage,
+  RefundPolicyPage,
+  RegisterPage,
+  ResetPasswordPage,
+  ReturnManagementPage,
+  ReturnPage,
+  ReviewAdminPage,
+  ShippingPolicyPage,
+  StoreSettingPage,
+  TermsPage,
+  UserPage,
+  VerifyEmailPage
+} from './routePages';
 
-const ProtectedRoute = ({ children }) => {
-  const { token } = useAuth();
-
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return children;
-};
+const renderPage = Page => (
+  <Suspense
+    fallback={
+      <div
+        className="flex min-h-[40vh] items-center justify-center text-sm text-gray-500"
+        role="status"
+        aria-live="polite"
+      >
+        Đang tải trang...
+      </div>
+    }
+  >
+    <Page />
+  </Suspense>
+);
 
 export const router = createBrowserRouter([
   {
@@ -70,33 +79,33 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true, 
-        element: <HomePage />, 
+        element: renderPage(HomePage),
       },
       {
         path: 'products', 
-        element: <CustomerHome />,
+        element: renderPage(CustomerHome),
       },
        {
         path: 'flashSales', 
-        element: <FlashSalePage />,
+        element: renderPage(FlashSalePage),
       },
       {
         path: "/product/:slug",
-        element: <ProductDetail />
+        element: renderPage(ProductDetail)
       },
       {
         path: 'cart',
-        element: <CartPage />
+        element: renderPage(CartPage)
       },
       {
         path: 'notifications',
-        element: <NotificationPage />
+        element: renderPage(NotificationPage)
       },
       {
         path: 'checkout',
         element: (
           <ProtectedRoute>
-            <CheckoutPage />
+            {renderPage(CheckoutPage)}
           </ProtectedRoute>
         )
       },
@@ -104,15 +113,13 @@ export const router = createBrowserRouter([
         path: 'checkout/success',
         element: (
           <ProtectedRoute>
-            <OrderSuccessPage />
+            {renderPage(OrderSuccessPage)}
           </ProtectedRoute>
         )
       },
       {
       path: '/payment/return',
-      element: (
-          <PaymentReturnPage />
-      )
+      element: renderPage(PaymentReturnPage)
       },
 
       {
@@ -125,70 +132,70 @@ export const router = createBrowserRouter([
         children: [
           {
             path: 'profile', 
-            element: <ProfilePage />
+            element: renderPage(ProfilePage)
           },
           {
             path: 'addresses', 
-            element: <AddressPage />
+            element: renderPage(AddressPage)
           },
           {
             path: 'orders', 
-            element: <MyOrdersPage />
+            element: renderPage(MyOrdersPage)
           },
           {
             path: 'orders/:id', 
-            element: <OrderDetailPage />
+            element: renderPage(OrderDetailPage)
           },
           {
             path: 'returns',
-            element: <ReturnPage />
+            element: renderPage(ReturnPage)
           }
         ]
       }, 
        {
             path: 'help', 
-            element: <HelpPage />
+            element: renderPage(HelpPage)
           },
            {
             path: 'shipping-policy', 
-            element: <ShippingPolicyPage />
+            element: renderPage(ShippingPolicyPage)
           },
            {
             path: 'refund-policy', 
-            element: <RefundPolicyPage />
+            element: renderPage(RefundPolicyPage)
           },
            {
             path: '/privacy', 
-            element: <PrivacyPage />
+            element: renderPage(PrivacyPage)
           },
            {
             path: 'terms', 
-            element: <TermsPage />
+            element: renderPage(TermsPage)
           },
     ]
   },
 
   {
     path: '/login',
-    element: <LoginPage />,
+    element: renderPage(LoginPage),
   },
 
   {
     path: '/register',
-    element: <RegisterPage />,
+    element: renderPage(RegisterPage),
   },
  {
     path: '/verify-email',
-    element: <VerifyEmailPage />,
+    element: renderPage(VerifyEmailPage),
   },
   {
     path: '/forgot-password',
-    element: <ForgotPasswordPage />,
+    element: renderPage(ForgotPasswordPage),
   },
 
   {
   path: '/reset-password',
-  element: <ResetPasswordPage />
+  element: renderPage(ResetPasswordPage)
   },
 
   {
@@ -197,78 +204,78 @@ export const router = createBrowserRouter([
     children: [
       {
         path: 'dashboard',
-        element: <DashBoardPage />,
+        element: renderPage(DashBoardPage),
       },
      {
       path: "change-password",
-      element: <ChangePasswordPage />
+      element: renderPage(ChangePasswordPage)
       },
       {
        path: 'categories',
-        element: <CategoryPage />,
+        element: renderPage(CategoryPage),
         },
         {
        path: 'brands',
-        element: <BrandPage />,
+        element: renderPage(BrandPage),
         },
          {
        path: 'products',
-        element: <ProductPage />,
+        element: renderPage(ProductPage),
         },
         {
          path: 'coupons',
-        element: <CouponPage />,
+        element: renderPage(CouponPage),
         },
         {
         path: 'flashSales',
-        element: <FlashSaleAdminPage />,
+        element: renderPage(FlashSaleAdminPage),
         },
         {
         path: 'flashSales/:flashSaleId/variants',
-        element: <FlashSaleVariantPage />
+        element: renderPage(FlashSaleVariantPage)
         },
        {
         path: 'sales',
         children: [
           {
             path: 'orders',
-            element: <AdminOrderPage />
+            element: renderPage(AdminOrderPage)
           },
           {
             path: 'payments',
-            element: <AdminPaymentPage />
+            element: renderPage(AdminPaymentPage)
           },
           {
             path: 'returns',
-            element: <ReturnManagementPage />
+            element: renderPage(ReturnManagementPage)
           }
         ]
       },
 
        {
         path: 'users',
-        element: <UserPage />,
+        element: renderPage(UserPage),
         },
         {
         path: 'reviews',
-        element: <ReviewAdminPage />,
+        element: renderPage(ReviewAdminPage),
         },
          {
         path: 'inventory',
-        element: <InventoryPage />,
+        element: renderPage(InventoryPage),
         },
         {
         path: 'notifications',
-        element: <AdminNotificationPage />,
+        element: renderPage(AdminNotificationPage),
         },
         {
         path: 'chat',
-        element: <ChatAdminPage />,
+        element: renderPage(ChatAdminPage),
         },
 
         {
         path: 'audit-logs',
-        element: <AuditLogPage />,
+        element: renderPage(AuditLogPage),
         },
 
       {
@@ -276,11 +283,11 @@ export const router = createBrowserRouter([
         children: [
           {
             path: 'store',
-            element: <StoreSettingPage />
+            element: renderPage(StoreSettingPage)
           },
            {
             path: 'banners',
-            element: <BannerPage />
+            element: renderPage(BannerPage)
           },
           
         ]

@@ -1,5 +1,3 @@
-import React from 'react';
-
 const CheckoutItems = ({ items = [], formatPrice }) => {
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">

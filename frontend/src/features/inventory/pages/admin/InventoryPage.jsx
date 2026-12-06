@@ -1,5 +1,3 @@
-import React from 'react';
-
 import InventoryHeader from '../../components/admin/InventoryHeader';
 import InventoryFilter from '../../components/admin/InventoryFilter';
 import InventoryTable from '../../components/admin/InventoryTable';

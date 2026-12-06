@@ -1,0 +1,120 @@
+# FashionHub
+
+FashionHub là website thương mại điện tử thời trang, gồm cửa hàng dành cho khách hàng và trang quản trị. Dự án sử dụng React/Vite, Node.js/Express, PostgreSQL, Prisma và Redis.
+
+## Chức năng chính
+
+- Duyệt sản phẩm, giỏ hàng, thanh toán, theo dõi đơn hàng và gửi đánh giá.
+- Đăng ký, xác thực email, quản lý tài khoản và địa chỉ.
+- Quản trị sản phẩm, danh mục, thương hiệu, tồn kho, đơn hàng, thanh toán, người dùng và đổi trả.
+- Khuyến mãi, flash sale, thông báo và chat hỗ trợ khách hàng.
+- Tích hợp Firebase, Cloudinary, VNPay và Google Apps Script để gửi email.
+
+## Yêu cầu
+
+- Node.js 22.12 trở lên và npm.
+- Docker Desktop có Docker Compose.
+
+## Cấu hình môi trường
+
+Tạo các tệp `.env` cục bộ; không commit chúng lên Git. Giá trị `VITE_*` được đưa vào mã frontend, không dùng cho secret hoặc khóa riêng tư.
+
+### `.env` ở thư mục gốc
+
+Docker Compose dùng biến này để tạo PostgreSQL:
+
+```env
+POSTGRES_PASSWORD=<mat-khau-postgres>
+```
+
+### `backend/.env`
+
+Backend chạy trong Docker Compose nên dùng hostname `postgres` và `redis`:
+
+```env
+PORT=3000
+FRONTEND_URL=http://localhost:5173
+DATABASE_URL=postgresql://postgres:<mat-khau-postgres>@postgres:5432/fashion_ecommerce?schema=public
+REDIS_URL=redis://redis:6379
+JWT_ACCESS_SECRET=<chuoi-bi-mat-dai-va-ngau-nhien>
+JWT_REFRESH_SECRET=<chuoi-bi-mat-dai-va-ngau-nhien>
+FIREBASE_PROJECT_ID=<firebase-project-id>
+FIREBASE_CLIENT_EMAIL=<firebase-service-account-email>
+FIREBASE_PRIVATE_KEY=<firebase-private-key>
+```
+
+Mật khẩu trong `DATABASE_URL` phải khớp với `POSTGRES_PASSWORD`. Backend yêu cầu đủ ba biến Firebase Admin khi khởi động; giữ đúng định dạng xuống dòng của private key.
+
+Cấu hình thêm khi sử dụng:
+
+- Tải ảnh lên: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+- Gửi email xác thực/đặt lại mật khẩu: `EMAIL_APPS_SCRIPT_URL`, `EMAIL_APPS_SCRIPT_SECRET` (secret tối thiểu 32 ký tự).
+- VNPay: `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL`, `VNPAY_RETURN_URL`, `VNPAY_IPN_URL`, `VNPAY_API`.
+- Đơn hàng và mô phỏng giao hàng: `ORDER_EXPIRE_MINUTES`, `SHIPPING_SIMULATION_ENABLED`, `SHIPPING_PROCESSING_DELAY_MINUTES`, `SHIPPING_DELIVERY_DELAY_MINUTES`.
+
+### `frontend/.env`
+
+Điền cấu hình Firebase Web của dự án và các địa chỉ local:
+
+```env
+VITE_FIREBASE_API_KEY=<firebase-web-api-key>
+VITE_FIREBASE_AUTH_DOMAIN=<firebase-auth-domain>
+VITE_FIREBASE_PROJECT_ID=<firebase-project-id>
+VITE_FIREBASE_STORAGE_BUCKET=<firebase-storage-bucket>
+VITE_FIREBASE_MESSAGING_SENDER_ID=<firebase-messaging-sender-id>
+VITE_FIREBASE_APP_ID=<firebase-app-id>
+VITE_FIREBASE_VAPID_KEY=<firebase-web-push-vapid-key>
+VITE_API_URL=http://localhost:3000/api
+VITE_SOCKET_URL=http://localhost:3000
+```
+
+Khởi động lại Vite sau khi thay đổi biến môi trường frontend.
+
+## Chạy local
+
+Tại thư mục gốc dự án, mở PowerShell và khởi động database, Redis:
+
+```powershell
+docker compose up -d postgres redis
+```
+
+Chạy migration rồi khởi động backend:
+
+```powershell
+docker compose run --rm --build backend npx prisma migrate deploy
+docker compose up -d backend
+```
+
+Ở terminal khác, cài dependencies và chạy frontend:
+
+```powershell
+Set-Location .\frontend
+npm ci
+npm run dev
+```
+
+Mở URL được Vite hiển thị (thường là `http://localhost:5173`). Backend API ở `http://localhost:3000/api`; tài liệu API ở `http://localhost:3000/api-docs`.
+
+PostgreSQL được publish tại cổng host `5433`; Redis chỉ truy cập trong Docker network. Để dừng container mà vẫn giữ dữ liệu:
+
+```powershell
+Set-Location ..
+docker compose down
+```
+
+Những lần chạy tiếp theo, dùng `docker compose up -d` tại thư mục gốc và chạy `npm run dev` trong `frontend`. Migration chỉ cần chạy lại khi có migration mới.
+
+## Kiểm tra frontend
+
+```powershell
+Set-Location .\frontend
+npm run lint
+npm run build
+```
+
+## Triển khai
+
+- **Frontend:** deploy thư mục `frontend` lên Vercel. `frontend/vercel.json` đã cấu hình rewrite cho React Router. Thiết lập các biến `VITE_FIREBASE_*`, `VITE_API_URL` (URL backend kèm `/api`) và `VITE_SOCKET_URL` (origin backend, không kèm `/api`).
+- **Backend:** deploy bằng `backend/Dockerfile` trên dịch vụ hỗ trợ Docker. Cấu hình PostgreSQL, Redis và các biến môi trường production; đặt `FRONTEND_URL` bằng origin frontend để CORS hoạt động. Chạy `npx prisma migrate deploy` với database production trong quy trình release.
+
+Không đưa secret production vào repository hoặc các biến `VITE_*`.

@@ -1,7 +1,6 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
-const BestSellerHeader = ({ totalProducts = 0 }) => {
+const BestSellerHeader = () => {
   return (
     <div className="flex items-center justify-between mb-6">
       <div>

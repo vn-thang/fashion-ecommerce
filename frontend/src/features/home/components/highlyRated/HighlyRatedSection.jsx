@@ -1,5 +1,3 @@
-import React from 'react';
-
 import HighlyRatedHeader from './HighlyRatedHeader';
 import HighlyRatedCarousel from './HighlyRatedCarousel';
 

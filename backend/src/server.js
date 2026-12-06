@@ -1,5 +1,4 @@
 require('dotenv').config();
-require('./config/firebase');
 
 const http = require('http');
 const initSocket = require('./sockets/socket.server');
@@ -17,6 +16,7 @@ const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
   try {
+    require('./config/firebase');
     await redisClient.connect();
 
     console.log('Redis connected successfully');

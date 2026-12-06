@@ -1,5 +1,3 @@
-import React from 'react';
-
 const NewestSkeleton = () => {
   return (
     <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 animate-pulse">

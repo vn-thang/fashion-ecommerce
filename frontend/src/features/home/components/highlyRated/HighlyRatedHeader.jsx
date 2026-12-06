@@ -1,7 +1,6 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
-const HighlyRatedHeader = ({ totalProducts = 0 }) => {
+const HighlyRatedHeader = () => {
   return (
     <div className="mb-5 flex items-end justify-between">
       <div>

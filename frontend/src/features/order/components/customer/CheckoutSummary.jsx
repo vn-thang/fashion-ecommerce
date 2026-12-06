@@ -1,7 +1,6 @@
-import React from 'react';
 import Button from '../../../../shared/components/Button';
 
-const CheckoutSummary = ({ previewData, province, isCalculated, isSubmitting, handlePlaceOrder, formatPrice }) => {
+const CheckoutSummary = ({ previewData, isCalculated, isSubmitting, handlePlaceOrder, formatPrice }) => {
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-3 text-xs">
       <div className="flex justify-between text-gray-600">

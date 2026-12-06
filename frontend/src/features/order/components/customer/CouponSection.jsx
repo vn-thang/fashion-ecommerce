@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Button from '../../../../shared/components/Button';
 import Modal from '../../../../shared/components/Modal';
 
@@ -209,7 +209,7 @@ const handleApplyManualCode = () => {
                 const isUsed = coupon.isUsed; 
                 const isOutOfStock = coupon.isOutOfStock;
 
-                let discountTitle = '';
+                let discountTitle;
                 if (type?.toUpperCase() === 'PERCENTAGE') {
                   discountTitle = `Giảm ${value}%`;
                   if (maxDiscount > 0) {

@@ -1,5 +1,3 @@
-import React from 'react';
-
 const formatPrice = value =>
   Number(value || 0).toLocaleString('vi-VN') + 'đ';
 

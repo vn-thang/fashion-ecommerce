@@ -1,5 +1,3 @@
-import React from 'react';
-
 const DashboardHeader = () => {
   return (
     <div className="space-y-1">

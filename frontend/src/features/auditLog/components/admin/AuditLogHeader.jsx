@@ -1,5 +1,3 @@
-import React from 'react';
-
 const AuditLogHeader = () => {
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">

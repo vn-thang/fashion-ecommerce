@@ -84,6 +84,9 @@ findAllPaginated: async ({
   take
 }) => {
   const where = {
+    messages: {
+      some: {}
+    },
     ...(status ? { status } : {}),
 
     ...(search
