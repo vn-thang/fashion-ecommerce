@@ -7,6 +7,7 @@ import NotificationList from './NotificationList';
 import { useNotification } from '../hooks/useNotification';
 import { NotificationContext } from '../context/NotificationContext';
 import { useAuth } from '../../auth/store/authContext';
+import { getNotificationDestination } from '../utils/notificationNavigation';
 
 const NotificationDropdown = ({ onClose }) => {
   const navigate = useNavigate();
@@ -20,7 +21,10 @@ const NotificationDropdown = ({ onClose }) => {
     markAllAsRead
   } = useNotification();
 
-  const { openNotification } = useContext(NotificationContext);
+  const {
+    openNotification,
+    closeNotification
+  } = useContext(NotificationContext);
 
   const handleViewAll = () => {
     onClose();
@@ -34,7 +38,19 @@ const NotificationDropdown = ({ onClose }) => {
   };
 
   const handleOpenNotification = notification => {
-    openNotification(notification);
+    const destination = getNotificationDestination(
+      notification,
+      user?.role
+    );
+    const onNavigate = destination
+      ? () => {
+          closeNotification();
+          onClose();
+          navigate(destination);
+        }
+      : null;
+
+    openNotification(notification, onNavigate);
   };
 
   return (

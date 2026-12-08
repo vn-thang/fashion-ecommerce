@@ -24,6 +24,11 @@ const INVENTORY_MESSAGES = {
   NOTE_REQUIRED:
     'Vui lòng nhập ghi chú.',
 
+  IDEMPOTENCY_KEY_REQUIRED:
+    'Mã yêu cầu kho không hợp lệ.',
+  IDEMPOTENCY_KEY_REUSED:
+    'Mã yêu cầu đã được sử dụng cho một thao tác kho khác.',
+
   STOCK_NOT_ENOUGH:
     'Số lượng tồn kho không đủ để điều chỉnh.'
 };

@@ -1,5 +1,6 @@
 const prisma = require('../../config/database');
 const { ROLES } = require('../auth/auth.constants'); 
+const { CATEGORY_TYPES } = require('./notification.constants');
 
 const notificationRepository = {
   create: async (data) => {
@@ -8,8 +9,13 @@ const notificationRepository = {
     });
   },
 
-  findAllByUser: async ({ userId, skip, take }) => {
+  findAllByUser: async ({ userId, skip, take, category }) => {
     const where = { userId };
+    const categoryTypes = CATEGORY_TYPES[category];
+
+    if (categoryTypes) {
+      where.type = { in: categoryTypes };
+    }
 
     const [notifications, totalItems] = await prisma.$transaction([
       prisma.notification.findMany({

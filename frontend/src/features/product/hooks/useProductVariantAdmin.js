@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { productAdminApi } from '../api/productAdminApi';
 import { inventoryApi } from '../../inventory/api/inventoryApi';
@@ -24,6 +24,7 @@ export const useProductVariantAdmin = (productId) => {
   const [adjustmentQuantity, setAdjustmentQuantity] = useState('');
   const [adjustmentNote, setAdjustmentNote] = useState('');
   const [isAdjustingStock, setIsAdjustingStock] = useState(false);
+  const adjustmentIdempotencyKeyRef = useRef(null);
 
   const loadVariants = useCallback(async () => {
     if (!productId) {
@@ -166,22 +167,26 @@ export const useProductVariantAdmin = (productId) => {
 }, [loadVariants]);
 
   const openStockAdjustment = useCallback((variant) => {
+    adjustmentIdempotencyKeyRef.current = null;
     setAdjustingVariantId(variant.id);
     setAdjustmentQuantity('');
     setAdjustmentNote('');
   }, []);
 
   const closeStockAdjustment = useCallback(() => {
+    adjustmentIdempotencyKeyRef.current = null;
     setAdjustingVariantId(null);
     setAdjustmentQuantity('');
     setAdjustmentNote('');
   }, []);
 
   const handleAdjustmentQuantityChange = useCallback((e) => {
+    adjustmentIdempotencyKeyRef.current = null;
     setAdjustmentQuantity(e.target.value);
   }, []);
 
   const handleAdjustmentNoteChange = useCallback((e) => {
+    adjustmentIdempotencyKeyRef.current = null;
     setAdjustmentNote(e.target.value);
   }, []);
 
@@ -211,12 +216,19 @@ export const useProductVariantAdmin = (productId) => {
     setIsAdjustingStock(true);
 
     try {
+      if (!adjustmentIdempotencyKeyRef.current) {
+        adjustmentIdempotencyKeyRef.current =
+          window.crypto.randomUUID();
+      }
+
       await inventoryApi.adjustStock({
         productVariantId: adjustingVariantId,
         quantity,
-        note: adjustmentNote.trim() || 'Điều chỉnh tồn kho từ quản lý sản phẩm'
+        note: adjustmentNote.trim() || 'Điều chỉnh tồn kho từ quản lý sản phẩm',
+        idempotencyKey: adjustmentIdempotencyKeyRef.current
       });
 
+      adjustmentIdempotencyKeyRef.current = null;
       toast.success('Điều chỉnh tồn kho thành công');
 
       closeStockAdjustment();

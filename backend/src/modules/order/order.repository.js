@@ -2,6 +2,9 @@ const prisma = require('../../config/database');
 const { PAYMENT_STATUS, PAYMENT_METHOD } = require('../../constants/paymentStatus.constant');
 const { ORDER_STATUS } = require('../../constants/orderStatus.constant');
 const { ORDER_MESSAGES, ORDER_STATUS_CHANGE_SOURCE, ORDER_CANCELLED_BY } = require('./order.constants');
+const {
+  isLowStockTransition
+} = require('../../constants/inventory.constant');
 
 const restoreOrderResourcesWithinTransaction = async (
   tx,
@@ -411,22 +414,23 @@ createOrderTransaction: async ({
           `Sản phẩm [${item.productName}] hiện tại không còn tồn tại hoặc đã ngừng bán!`
         );
       }
-      const stockUpdate = await tx.productVariant.updateMany({
-        where: {
-          id: item.productVariantId,
-          status: 'ACTIVE',
-          stockQuantity: {
-            gte: item.quantity
+      const [updatedVariant] =
+        await tx.productVariant.updateManyAndReturn({
+          where: {
+            id: item.productVariantId,
+            status: 'ACTIVE',
+            stockQuantity: {
+              gte: item.quantity
+            }
+          },
+          data: {
+            stockQuantity: {
+              decrement: item.quantity
+            }
           }
-        },
-        data: {
-          stockQuantity: {
-            decrement: item.quantity
-          }
-        }
-      });
+        });
 
-      if (stockUpdate.count === 0) {
+      if (!updatedVariant) {
         throw new Error(
           `Sản phẩm [${item.productName}] (Màu: ${
             item.color || 'N/A'
@@ -472,8 +476,7 @@ createOrderTransaction: async ({
         }
       }
 
-      const remainingStock =
-        variant.stockQuantity - item.quantity;
+      const remainingStock = updatedVariant.stockQuantity;
 
       await tx.inventoryTransaction.create({
         data: {
@@ -486,16 +489,17 @@ createOrderTransaction: async ({
         }
       });
 
-      const LOW_STOCK_THRESHOLD = 5;
-
       if (
-        variant.stockQuantity > LOW_STOCK_THRESHOLD &&
-        remainingStock <= LOW_STOCK_THRESHOLD
+        isLowStockTransition(
+          remainingStock + item.quantity,
+          remainingStock
+        )
       ) {
         lowStockVariants.push({
           productId: variant.productId,
-          variantId: variant.id,
+          variantId: updatedVariant.id,
           productName: item.productName,
+          sku: updatedVariant.sku,
           color: item.color,
           size: item.size,
           stockQuantity: remainingStock

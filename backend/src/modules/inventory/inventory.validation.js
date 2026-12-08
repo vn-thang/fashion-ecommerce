@@ -1,14 +1,24 @@
-const {
-  INVENTORY_TYPE,
-  INVENTORY_MESSAGES
-} = require('./inventory.constants');
+const { INVENTORY_MESSAGES } = require('./inventory.constants');
 
 const inventoryValidation = {
   validateImport(req, res, next) {
     const {
       productVariantId,
-      quantity
+      quantity,
+      idempotencyKey
     } = req.body;
+
+    if (
+      typeof idempotencyKey !== 'string' ||
+      !idempotencyKey.trim() ||
+      idempotencyKey.length > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          INVENTORY_MESSAGES.IDEMPOTENCY_KEY_REQUIRED
+      });
+    }
 
     if (!productVariantId) {
       return res.status(400).json({
@@ -36,8 +46,21 @@ const inventoryValidation = {
     const {
       productVariantId,
       quantity,
-      note
+      note,
+      idempotencyKey
     } = req.body;
+
+    if (
+      typeof idempotencyKey !== 'string' ||
+      !idempotencyKey.trim() ||
+      idempotencyKey.length > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          INVENTORY_MESSAGES.IDEMPOTENCY_KEY_REQUIRED
+      });
+    }
 
     if (!productVariantId) {
       return res.status(400).json({

@@ -279,7 +279,7 @@ getBrandRevenue: async (startDate, endDate) => {
       b."name"
 
     ORDER BY
-      "revenue" DESC;
+      "revenue" DESC
     LIMIT 5;
   `;
 },
@@ -323,7 +323,7 @@ getCategoryRevenue: async (startDate, endDate) => {
       COALESCE(pc."name", c."name")
 
     ORDER BY
-      "revenue" DESC;
+      "revenue" DESC
     LIMIT 5;
   `;
 }

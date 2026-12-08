@@ -1,4 +1,16 @@
 const NOTIFICATION_CONSTANTS = {
+  CATEGORY_TYPES: {
+    orders: ['ADMIN_NEW_ORDER', 'ADMIN_ORDER_CANCELLED'],
+    payments: [
+      'ADMIN_PAYMENT_SUCCESS',
+      'ADMIN_PAYMENT_CANCELLED',
+      'ADMIN_PAYMENT_FAILED'
+    ],
+    inventory: ['ADMIN_LOW_STOCK'],
+    reviews: ['ADMIN_NEW_REVIEW'],
+    returns: ['ADMIN_RETURN_REQUESTED']
+  },
+
   TYPE: {
     // Order
     ORDER_CREATED: 'ORDER_CREATED',
@@ -138,7 +150,18 @@ ADMIN: {
   NEW_REVIEW_TITLE: 'Có đánh giá mới',
   NEW_REVIEW_CONTENT: productName => `Khách hàng vừa đánh giá sản phẩm "${productName}".`,
   LOW_STOCK_TITLE: 'Sản phẩm sắp hết hàng',
-  LOW_STOCK_CONTENT: productName => `Sản phẩm "${productName}" sắp hết hàng.`
+  LOW_STOCK_CONTENT: ({
+    productName,
+    sku,
+    color,
+    size,
+    stockQuantity
+  }) =>
+    `Sản phẩm "${productName}" (SKU: ${sku}, màu: ${
+      color || 'không phân loại'
+    }, size: ${
+      size || 'không phân loại'
+    }) còn ${stockQuantity} sản phẩm.`
 },
 };
 

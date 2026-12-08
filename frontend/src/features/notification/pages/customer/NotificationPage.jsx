@@ -1,12 +1,15 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '../../../../shared/components/Button';
 import Pagination from '../../../../shared/components/Pagination';
 import NotificationList from '../../components/NotificationList';
 import NotificationDetailModal from '../../components/NotificationDetailModal';
 import { useNotification } from '../../hooks/useNotification';
 import CustomerPageHeader from '../../../../shared/components/CustomerPageHeader';
+import { getNotificationDestination } from '../../utils/notificationNavigation';
 
 const NotificationPage = () => {
+  const navigate = useNavigate();
   const {
     loading,
     notifications,
@@ -31,6 +34,20 @@ const NotificationPage = () => {
 
   const handleCloseModal = () => {
     setSelectedNotification(null);
+  };
+
+  const handleNavigateToDestination = () => {
+    const destination = getNotificationDestination(
+      selectedNotification,
+      'CUSTOMER'
+    );
+
+    if (!destination) {
+      return;
+    }
+
+    handleCloseModal();
+    navigate(destination);
   };
 
   return (
@@ -95,6 +112,14 @@ const NotificationPage = () => {
           selectedNotification
         }
         onClose={handleCloseModal}
+        onNavigate={
+          getNotificationDestination(
+            selectedNotification,
+            'CUSTOMER'
+          )
+            ? handleNavigateToDestination
+            : null
+        }
       />
     </>
   );

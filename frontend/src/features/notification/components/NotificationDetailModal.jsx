@@ -1,4 +1,5 @@
 import Modal from '../../../shared/components/Modal';
+import Button from '../../../shared/components/Button';
 
 const formatDate = date => {
   if (!date) {
@@ -65,6 +66,22 @@ const getNotificationIcon = type => {
           />
         </svg>
       );
+    case 'ADMIN_LOW_STOCK':
+      return (
+        <svg
+          className="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 9v4m0 4h.01M10.29 3.86l-7.82 14a1 1 0 00.87 1.5h17.32a1 1 0 00.87-1.5l-7.82-14a1 1 0 00-1.74 0z"
+          />
+        </svg>
+      );
     case 'FLASH_SALE':
       return (
         <svg
@@ -120,7 +137,8 @@ const getNotificationIcon = type => {
 
 const NotificationDetailModal = ({
   notification,
-  onClose
+  onClose,
+  onNavigate
 }) => {
   return (
     <Modal
@@ -160,7 +178,13 @@ const NotificationDetailModal = ({
               {notification.type}
             </span>
           </div>
-
+          {onNavigate && (
+            <div className="flex justify-end border-t border-gray-100 pt-4">
+              <Button variant="secondary" onClick={onNavigate}>
+                Đi đến trang liên quan
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </Modal>

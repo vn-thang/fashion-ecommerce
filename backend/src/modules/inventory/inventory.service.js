@@ -1,82 +1,103 @@
 const inventoryRepository = require('./inventory.repository');
-const { MESSAGES } = require('./inventory.constants');
+const {
+  INVENTORY_MESSAGES
+} = require('./inventory.constants');
 const paginationHelper = require('../../utils/pagination');
 const auditLogService = require('../auditLog/auditLog.service');
+const notificationService = require('../notification/notification.service');
+
+const notifyLowStock = async variant => {
+  if (!variant) {
+    return;
+  }
+
+  try {
+    await notificationService.notifyLowStockVariant(variant);
+  } catch (error) {
+    console.error(
+      'Low-stock notification failed:',
+      error.message
+    );
+  }
+};
+
+const createInventoryAuditLog = async ({
+  userId,
+  action,
+  productVariantId,
+  quantity,
+  previousStockQuantity,
+  stockQuantity
+}) => {
+  await auditLogService.createAuditLog({
+    userId,
+    action,
+    entityName: 'ProductVariant',
+    entityId: productVariantId,
+    oldValues: {
+      stockQuantity: previousStockQuantity
+    },
+    newValues: {
+      stockQuantity,
+      quantity
+    }
+  });
+};
 
 const inventoryService = {
   importStock: async (data, userId) => {
-    const variant = await inventoryRepository.findVariantById(
-      data.productVariantId
-    );
-
-    if (!variant) {
-      throw new Error(MESSAGES.VARIANT_NOT_FOUND);
-    }
-
     const quantity = Number(data.quantity);
-
     const result = await inventoryRepository.importStockTransaction({
       productVariantId: data.productVariantId,
+      idempotencyKey: data.idempotencyKey,
       quantity,
       note: data.note || 'Nhập kho',
       createdBy: userId
     });
 
-    await auditLogService.createAuditLog({
+    if (result.replayed) {
+      return result.transaction;
+    }
+
+    await notifyLowStock(result.lowStockVariant);
+    await createInventoryAuditLog({
       userId,
       action: 'IMPORT_STOCK',
-      entityName: 'ProductVariant',
-      entityId: data.productVariantId,
-      oldValues: {
-        stockQuantity: variant.stockQuantity
-      },
-      newValues: {
-        stockQuantity: variant.stockQuantity + quantity,
-        quantity
-      }
+      productVariantId: data.productVariantId,
+      quantity,
+      previousStockQuantity: result.previousStockQuantity,
+      stockQuantity: result.stockQuantity
     });
 
-    return result;
+    return result.transaction;
   },
 
   adjustStock: async (data, userId) => {
-    const variant = await inventoryRepository.findVariantById(
-      data.productVariantId
-    );
-
-    if (!variant) {
-      throw new Error(MESSAGES.VARIANT_NOT_FOUND);
-    }
-
     const quantity = Number(data.quantity);
-
-    if (variant.stockQuantity + quantity < 0) {
-      throw new Error(MESSAGES.INVALID_STOCK);
-    }
-
     const result =
       await inventoryRepository.adjustmentStockTransaction({
         productVariantId: data.productVariantId,
+        idempotencyKey: data.idempotencyKey,
         quantity,
         note: data.note || 'Điều chỉnh tồn kho',
         createdBy: userId
       });
 
-    await auditLogService.createAuditLog({
+    if (result.replayed) {
+      return result.transaction;
+    }
+
+    await notifyLowStock(result.lowStockVariant);
+    await createInventoryAuditLog({
       userId,
       action: 'ADJUST_STOCK',
-      entityName: 'ProductVariant',
-      entityId: data.productVariantId,
-      oldValues: {
-        stockQuantity: variant.stockQuantity
-      },
-      newValues: {
-        stockQuantity: variant.stockQuantity + quantity,
-        quantity
-      }
+      productVariantId: data.productVariantId,
+      quantity,
+      previousStockQuantity: result.previousStockQuantity,
+      stockQuantity: result.stockQuantity
     });
 
-    return result;
+    return result.transaction;
   },
 
 getTransactions: async query => {

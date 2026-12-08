@@ -27,14 +27,21 @@ export const NotificationProvider = ({ children }) => {
 
   const [filters, setFilters] = useState({
     page: 1,
-    limit: 10
+    limit: 10,
+    category: 'all'
   });
   const [selectedNotification, setSelectedNotification] =
+    useState(null);
+  const [selectedNotificationAction, setSelectedNotificationAction] =
     useState(null);
 
   const { token: fcmToken, loading: fcmLoading, registerToken } = useFCM(user?.id);
   const loadNotifications = useCallback(
-    async (customFilters = filters) => {
+    async (customFilters = {
+      page: 1,
+      limit: 10,
+      category: 'all'
+    }) => {
       try {
         setLoading(true);
         const res = await notificationApi.getAll(
@@ -63,7 +70,7 @@ export const NotificationProvider = ({ children }) => {
         setLoading(false);
       }
     },
-    [filters]
+    []
   );
   const loadUnreadCount = useCallback(async () => {
     try {
@@ -89,12 +96,14 @@ export const NotificationProvider = ({ children }) => {
     setUnreadCount(0);
     setPagination(DEFAULT_PAGINATION);
     setSelectedNotification(null);
+    setSelectedNotificationAction(null);
     return;
   }
 
   setFilters({
     page: 1,
-    limit: 10
+    limit: 10,
+    category: 'all'
   });
 }, [user?.id]);
 
@@ -103,7 +112,13 @@ useEffect(() => {
     return;
   }
 
-  loadNotifications();
+  const initialFilters = {
+    page: 1,
+    limit: 10,
+    category: 'all'
+  };
+  setFilters(initialFilters);
+  loadNotifications(initialFilters);
   loadUnreadCount();
 }, [
   user?.id,
@@ -199,14 +214,16 @@ useEffect(() => {
   }, [unreadCount]);
 
   const openNotification = useCallback(
-    notification => {
+    (notification, onNavigate = null) => {
       setSelectedNotification(notification);
+      setSelectedNotificationAction(() => onNavigate);
     },
     []
   );
 
   const closeNotification = useCallback(() => {
     setSelectedNotification(null);
+    setSelectedNotificationAction(null);
   }, []);
 
   const handlePageChange = useCallback(
@@ -223,9 +240,25 @@ useEffect(() => {
         ...prev,
         page
       }));
+
+      loadNotifications({
+        ...filters,
+        page
+      });
     },
-    [filters.page, pagination.totalPages]
+    [filters, pagination.totalPages, loadNotifications]
   );
+
+  const handleCategoryChange = useCallback(category => {
+    const nextFilters = {
+      ...filters,
+      page: 1,
+      category
+    };
+
+    setFilters(nextFilters);
+    loadNotifications(nextFilters);
+  }, [filters, loadNotifications]);
 
   const value = {
     loading,
@@ -242,6 +275,7 @@ useEffect(() => {
     loadUnreadCount,
 
     handlePageChange,
+    handleCategoryChange,
 
     selectedNotification,
     openNotification,
@@ -258,6 +292,7 @@ useEffect(() => {
       <NotificationDetailModal
         notification={selectedNotification}
         onClose={closeNotification}
+        onNavigate={selectedNotificationAction}
       />
     </NotificationContext.Provider>
   );

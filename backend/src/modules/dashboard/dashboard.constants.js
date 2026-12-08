@@ -1,3 +1,5 @@
+const { LOW_STOCK_THRESHOLD } = require('../../constants/inventory.constant');
+
 const DASHBOARD_MESSAGES = {
   GET_SUCCESS: 'Lấy dữ liệu Dashboard thành công.',
 
@@ -21,8 +23,6 @@ const DASHBOARD_LIMIT = {
   TOP_PRODUCTS: 5,
   TOP_CUSTOMERS: 5
 };
-
-const LOW_STOCK_THRESHOLD = 10;
 
 module.exports = {
   DASHBOARD_MESSAGES,

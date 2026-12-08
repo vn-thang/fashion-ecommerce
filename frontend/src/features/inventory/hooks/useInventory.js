@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
 import { inventoryApi } from '../api/inventoryApi';
@@ -19,6 +19,10 @@ export const useInventory = () => {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   const [variantKeyword, setVariantKeyword] = useState('');
+  const operationKeysRef = useRef({
+    import: null,
+    adjustment: null
+  });
 
   const [filters, setFilters] = useState({
     keyword: '',
@@ -106,6 +110,8 @@ useEffect(() => {
 
   const handleChange = e => {
     const { name, value } = e.target;
+    operationKeysRef.current.import = null;
+    operationKeysRef.current.adjustment = null;
 
     setForm(prev => ({
       ...prev,
@@ -143,6 +149,9 @@ useEffect(() => {
 
 
   const resetForm = () => {
+    operationKeysRef.current.import = null;
+    operationKeysRef.current.adjustment = null;
+
     setForm({
       productVariantId: '',
       quantity: '',
@@ -177,11 +186,18 @@ useEffect(() => {
     setSaving(true);
 
     try {
+      if (!operationKeysRef.current.import) {
+        operationKeysRef.current.import =
+          window.crypto.randomUUID();
+      }
+
       await inventoryApi.importStock({
         ...form,
-        quantity: Number(form.quantity)
+        quantity: Number(form.quantity),
+        idempotencyKey: operationKeysRef.current.import
       });
 
+      operationKeysRef.current.import = null;
       toast.success('Nhập kho thành công.');
 
       closeImport();
@@ -203,11 +219,18 @@ useEffect(() => {
     setSaving(true);
 
     try {
+      if (!operationKeysRef.current.adjustment) {
+        operationKeysRef.current.adjustment =
+          window.crypto.randomUUID();
+      }
+
       await inventoryApi.adjustStock({
         ...form,
-        quantity: Number(form.quantity)
+        quantity: Number(form.quantity),
+        idempotencyKey: operationKeysRef.current.adjustment
       });
 
+      operationKeysRef.current.adjustment = null;
       toast.success('Điều chỉnh tồn kho thành công.');
 
       closeAdjustment();

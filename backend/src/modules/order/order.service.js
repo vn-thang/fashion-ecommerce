@@ -419,21 +419,7 @@ try {
   });
 
   for (const variant of lowStockVariants) {
-    await notificationService.notifyAdmins({
-      title: NOTIFICATION_ADMIN.LOW_STOCK_TITLE,
-      content: NOTIFICATION_ADMIN.LOW_STOCK_CONTENT(
-        variant.productName
-      ),
-      type: TYPE.ADMIN_LOW_STOCK,
-      data: {
-        productId: variant.productId,
-        variantId: variant.variantId,
-        productName: variant.productName,
-        color: variant.color,
-        size: variant.size,
-        stockQuantity: variant.stockQuantity
-      }
-    });
+    await notificationService.notifyLowStockVariant(variant);
   }
 
 } catch (error) {

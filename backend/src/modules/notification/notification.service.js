@@ -1,11 +1,36 @@
 const notificationRepository = require('./notification.repository');
-const { MESSAGES } = require('./notification.constants');
+const {
+  MESSAGES,
+  TYPE,
+  ADMIN
+} = require('./notification.constants');
 const { getPagination, getPaginationMetadata } = require('../../utils/pagination');
 const fcmService = require('./fcm.service');
 
 const DEFAULT_LIMIT = 10;
 
 const notificationService = {
+  notifyLowStockVariant: async variant => {
+    if (!variant?.variantId || !variant?.productId) {
+      throw new Error('Thông tin biến thể sắp hết hàng không hợp lệ.');
+    }
+
+    await notificationService.notifyAdmins({
+      title: ADMIN.LOW_STOCK_TITLE,
+      content: ADMIN.LOW_STOCK_CONTENT(variant),
+      type: TYPE.ADMIN_LOW_STOCK,
+      data: {
+        productId: variant.productId,
+        variantId: variant.variantId,
+        productName: variant.productName,
+        sku: variant.sku || '',
+        color: variant.color || '',
+        size: variant.size || '',
+        stockQuantity: variant.stockQuantity
+      }
+    });
+  },
+
   createNotification: async ({ userId, title, content, type, data = {} }) => {
     if (!userId) {
       throw new Error(MESSAGES.USER_ID_REQUIRED);
@@ -63,7 +88,11 @@ const notificationService = {
   },
 
   getMyNotifications: async (userId, queryParams = {}) => {
-    const { page: rawPage, limit: rawLimit } = queryParams;
+    const {
+      page: rawPage,
+      limit: rawLimit,
+      category
+    } = queryParams;
 
     const { page, limit, skip } = getPagination(
       rawPage,
@@ -75,7 +104,8 @@ const notificationService = {
       notificationRepository.findAllByUser({
         userId,
         skip,
-        take: limit
+        take: limit,
+        category
       }),
       notificationRepository.countUnreadByUser(userId)
     ]);
