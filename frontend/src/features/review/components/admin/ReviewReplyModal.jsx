@@ -8,7 +8,8 @@ const ReviewReplyModal = ({
   replyText,
   setReplyText,
   onSubmit,
-  isSubmitting
+  isSubmitting,
+  canUpdate = true
 }) => {
   if (!review) return null;
 
@@ -28,7 +29,8 @@ const ReviewReplyModal = ({
             variant="primary"
             onClick={onSubmit}
             isLoading={isSubmitting}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !canUpdate}
+            title={canUpdate ? undefined : 'Bạn không có quyền kiểm duyệt đánh giá'}
             className="bg-indigo-600 text-white hover:bg-indigo-700"
           >
             {review.reply ? 'Cập nhật phản hồi' : 'Gửi phản hồi'}
@@ -101,7 +103,7 @@ const ReviewReplyModal = ({
             maxLength={1000}
             value={replyText}
             onChange={e => setReplyText(e.target.value)}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !canUpdate}
             placeholder="Nhập nội dung phản hồi cho khách hàng..."
             className="w-full resize-none rounded-xl border border-gray-300 bg-white px-4 py-3 text-xs leading-6 text-slate-700 outline-none transition placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-gray-50"
           />

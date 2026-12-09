@@ -228,6 +228,31 @@ if (user.role === 'Admin') {
   return updatedUser;
 },
 
+updateUserRole: async (userId, role) => {
+  const user = await userRepository.getUserById(userId);
+
+  if (!user) {
+    throw new Error(MESSAGES.USER_NOT_FOUND);
+  }
+
+  if (user.role === role) {
+    return {
+      id: userId,
+      role,
+      oldRole: user.role
+    };
+  }
+
+  const updatedUser =
+    await userRepository.updateUser(userId, { role });
+
+  return {
+    id: updatedUser.id,
+    role: updatedUser.role,
+    oldRole: user.role
+  };
+},
+
 setOnline: async userId => {
   const user = await userRepository.getUserById(userId);
 

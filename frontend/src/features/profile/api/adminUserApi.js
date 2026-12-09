@@ -16,5 +16,12 @@ export const adminUserApi = {
       `/admin/users/${userId}/status`,
       { isActive }
     );
+  },
+
+  updateRole: (userId, role) => {
+    return axiosInstance.patch(
+      `/admin/users/${userId}/role`,
+      { role }
+    );
   }
 };

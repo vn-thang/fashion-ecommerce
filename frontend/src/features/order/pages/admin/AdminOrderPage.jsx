@@ -10,8 +10,12 @@ import OrderDetailContent from '../../components/admin/OrderDetailContent';
 import CancelOrderModal from '../../shares/CancelOrderModal';
 
 import { useAdminOrders } from '../../hooks/useAdminOrders';
+import { useAuth } from '../../../auth/store/authContext';
 
 const AdminOrderPage = () => {
+  const { hasPermission } = useAuth();
+  const canUpdateOrders = hasPermission('orders.update');
+  const canDeleteOrders = hasPermission('orders.delete');
   const location = useLocation();
 
   const {
@@ -99,6 +103,8 @@ const AdminOrderPage = () => {
             order={selectedOrder}
             onUpdateStatus={handleUpdateStatus}
             onOpenCancel={() => setIsCancelModalOpen(true)}
+            canUpdate={canUpdateOrders}
+            canCancel={canDeleteOrders}
           />
         )}
       </Modal>
@@ -109,6 +115,7 @@ const AdminOrderPage = () => {
         loading={loading}
         onClose={() => setIsCancelModalOpen(false)}
         onConfirm={handleCancelOrder}
+        canCancel={canDeleteOrders}
       />
     </>
   );

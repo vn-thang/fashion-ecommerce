@@ -56,7 +56,10 @@ export const useLogin = () => {
       const userRole =
         loginData.user?.role?.toLowerCase();
 
-      if (userRole === 'admin') {
+      if (
+        userRole === 'admin' ||
+        userRole === 'staff'
+      ) {
         navigate('/admin/dashboard');
       } else {
         navigate('/');

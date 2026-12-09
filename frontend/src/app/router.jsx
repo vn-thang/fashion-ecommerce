@@ -43,6 +43,7 @@ import {
   RegisterPage,
   ResetPasswordPage,
   ReturnManagementPage,
+  RolePermissionPage,
   ReturnPage,
   ReviewAdminPage,
   ShippingPolicyPage,
@@ -66,6 +67,18 @@ const renderPage = Page => (
   >
     <Page />
   </Suspense>
+);
+
+const renderAdminPage = Page => (
+  <ProtectedRoute roles={['Admin']}>
+    {renderPage(Page)}
+  </ProtectedRoute>
+);
+
+const renderPermissionPage = (Page, permission) => (
+  <ProtectedRoute permissions={[permission]}>
+    {renderPage(Page)}
+  </ProtectedRoute>
 );
 
 export const router = createBrowserRouter([
@@ -200,11 +213,18 @@ export const router = createBrowserRouter([
 
   {
     path: '/admin',
-    element: <AdminLayout />,
+    element: (
+      <ProtectedRoute roles={['Admin', 'Staff']}>
+        <AdminLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         path: 'dashboard',
-        element: renderPage(DashBoardPage),
+        element: renderPermissionPage(
+          DashBoardPage,
+          'dashboard.read'
+        ),
       },
      {
       path: "change-password",
@@ -212,70 +232,115 @@ export const router = createBrowserRouter([
       },
       {
        path: 'categories',
-        element: renderPage(CategoryPage),
+        element: renderPermissionPage(
+          CategoryPage,
+          'categories.read'
+        ),
         },
         {
        path: 'brands',
-        element: renderPage(BrandPage),
+        element: renderPermissionPage(
+          BrandPage,
+          'brands.read'
+        ),
         },
          {
        path: 'products',
-        element: renderPage(ProductPage),
+        element: renderPermissionPage(
+          ProductPage,
+          'products.read'
+        ),
         },
         {
          path: 'coupons',
-        element: renderPage(CouponPage),
+        element: renderAdminPage(CouponPage),
         },
         {
         path: 'flashSales',
-        element: renderPage(FlashSaleAdminPage),
+        element: renderPermissionPage(
+          FlashSaleAdminPage,
+          'flash_sales.read'
+        ),
         },
         {
         path: 'flashSales/:flashSaleId/variants',
-        element: renderPage(FlashSaleVariantPage)
+        element: renderPermissionPage(
+          FlashSaleVariantPage,
+          'flash_sales.read'
+        )
         },
        {
         path: 'sales',
         children: [
           {
             path: 'orders',
-            element: renderPage(AdminOrderPage)
+            element: renderPermissionPage(
+              AdminOrderPage,
+              'orders.read'
+            )
           },
           {
             path: 'payments',
-            element: renderPage(AdminPaymentPage)
+            element: renderPermissionPage(
+              AdminPaymentPage,
+              'payments.read'
+            )
           },
           {
             path: 'returns',
-            element: renderPage(ReturnManagementPage)
+            element: renderPermissionPage(
+              ReturnManagementPage,
+              'returns.read'
+            )
           }
         ]
       },
 
        {
         path: 'users',
-        element: renderPage(UserPage),
+        element: renderAdminPage(UserPage),
+        },
+        {
+        path: 'role-permissions',
+        element: (
+          <ProtectedRoute roles={['Admin']}>
+            {renderPage(RolePermissionPage)}
+          </ProtectedRoute>
+        ),
         },
         {
         path: 'reviews',
-        element: renderPage(ReviewAdminPage),
+        element: renderPermissionPage(
+          ReviewAdminPage,
+          'reviews.read'
+        ),
         },
          {
         path: 'inventory',
-        element: renderPage(InventoryPage),
+         element: renderPermissionPage(
+           InventoryPage,
+           'inventory.read'
+         ),
         },
         {
         path: 'notifications',
-        element: renderPage(AdminNotificationPage),
+        element: (
+          <ProtectedRoute roles={['Admin', 'Staff']}>
+            {renderPage(AdminNotificationPage)}
+          </ProtectedRoute>
+        ),
         },
         {
         path: 'chat',
-        element: renderPage(ChatAdminPage),
+        element: renderPermissionPage(
+          ChatAdminPage,
+          'chat.read'
+        ),
         },
 
         {
         path: 'audit-logs',
-        element: renderPage(AuditLogPage),
+        element: renderAdminPage(AuditLogPage),
         },
 
       {
@@ -283,11 +348,11 @@ export const router = createBrowserRouter([
         children: [
           {
             path: 'store',
-            element: renderPage(StoreSettingPage)
+            element: renderAdminPage(StoreSettingPage)
           },
            {
             path: 'banners',
-            element: renderPage(BannerPage)
+            element: renderAdminPage(BannerPage)
           },
           
         ]

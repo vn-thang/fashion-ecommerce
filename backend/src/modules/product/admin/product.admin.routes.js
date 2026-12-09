@@ -9,15 +9,15 @@ const { uploadProductImage } = require('../../../config/cloudinary');
 
 const authenticate = require('../../../middlewares/auth.middleware');
 const authorize = require('../../../middlewares/role.middleware');
+const authorizePermission =
+  authorize.authorizePermission;
 
-const adminGuard = [
-  authenticate,
-  authorize('ADMIN')
-];
+const adminGuard = [authenticate];
 
 router.post(
   '/',
   adminGuard,
+  authorizePermission('products.create'),
   uploadMiddleware.single(uploadProductImage, 'thumbnail'),
   productValidation.validateCreateProduct,
   productAdminController.createProduct
@@ -26,12 +26,14 @@ router.post(
 router.get(
   '/',
   adminGuard,
+  authorizePermission('products.read'),
   productAdminController.getAll
 );
 
 router.get(
   '/:id',
   adminGuard,
+  authorizePermission('products.read'),
   productValidation.validateId,
   productAdminController.getById
 );
@@ -39,6 +41,7 @@ router.get(
 router.put(
   '/:id',
   adminGuard,
+  authorizePermission('products.update'),
   uploadMiddleware.single(uploadProductImage, 'thumbnail'),
   productValidation.validateUpdateProduct,
   productAdminController.updateProduct
@@ -47,6 +50,7 @@ router.put(
 router.delete(
   '/:id',
   adminGuard,
+  authorizePermission('products.delete'),
   productValidation.validateId,
   productAdminController.deleteProduct
 );
@@ -54,6 +58,7 @@ router.delete(
 router.post(
   '/:productId/images',
   adminGuard,
+  authorizePermission('products.update'),
   uploadMiddleware.array(uploadProductImage, 'images', 8),
   productValidation.validateUploadAlbum,
   productAdminController.uploadAlbum
@@ -62,6 +67,7 @@ router.post(
 router.delete(
   '/:productId/images/:imageId',
   adminGuard,
+  authorizePermission('products.delete'),
   productValidation.validateImageParams,
   productAdminController.deleteImage
 );
@@ -69,6 +75,7 @@ router.delete(
 router.post(
   '/:productId/variants',
   adminGuard,
+  authorizePermission('products.create'),
   productValidation.validateCreateVariant,
   productAdminController.createVariant
 );
@@ -76,6 +83,7 @@ router.post(
 router.put(
   '/variants/:id',
   adminGuard,
+  authorizePermission('products.update'),
   productValidation.validateId,
   productAdminController.updateVariant
 );
@@ -83,6 +91,7 @@ router.put(
 router.delete(
   '/variants/:id',
   adminGuard,
+  authorizePermission('products.delete'),
   productValidation.validateId,
   productAdminController.deleteVariant
 );
@@ -90,6 +99,7 @@ router.delete(
 router.patch(
   '/variants/:id/activate',
   adminGuard,
+  authorizePermission('products.update'),
   productValidation.validateId,
   productAdminController.activateVariant
 );

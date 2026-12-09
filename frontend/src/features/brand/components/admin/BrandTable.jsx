@@ -1,7 +1,7 @@
 import Button from '../../../../shared/components/Button';
 import Pagination from '../../../../shared/components/Pagination';
 
-const BrandTable = ({ brands = [], loading, pagination, onEdit, onDeactivate, onActivate, onPageChange }) => {
+const BrandTable = ({ brands = [], loading, pagination, onEdit, onDeactivate, onActivate, onPageChange, canUpdate }) => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12 text-sm text-gray-500">
@@ -64,15 +64,15 @@ const BrandTable = ({ brands = [], loading, pagination, onEdit, onDeactivate, on
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex justify-end gap-2">
-                      <Button variant="outline" size="sm"  onClick={() => onEdit(brand)}>
+                      <Button variant="outline" size="sm" onClick={() => onEdit(brand)} disabled={!canUpdate} title={!canUpdate ? 'Bạn không có quyền cập nhật thương hiệu.' : undefined}>
                        ✏️ Sửa
                       </Button>
                       {isActive ? (
-                        <Button variant="ghost" size="sm" className="text-rose-600 hover:bg-rose-50" onClick={() => onDeactivate(brand.id)}>
+                        <Button variant="ghost" size="sm" className="text-rose-600 hover:bg-rose-50" onClick={() => onDeactivate(brand.id)} disabled={!canUpdate} title={!canUpdate ? 'Bạn không có quyền cập nhật thương hiệu.' : undefined}>
                           Ẩn
                         </Button>
                       ) : (
-                        <Button variant="ghost" size="sm" className="text-emerald-600 hover:bg-emerald-50" onClick={() => onActivate(brand.id)}>
+                        <Button variant="ghost" size="sm" className="text-emerald-600 hover:bg-emerald-50" onClick={() => onActivate(brand.id)} disabled={!canUpdate} title={!canUpdate ? 'Bạn không có quyền cập nhật thương hiệu.' : undefined}>
                           Hiện lại
                         </Button>
                       )}

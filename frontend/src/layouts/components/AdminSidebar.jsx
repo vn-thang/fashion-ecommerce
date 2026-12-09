@@ -5,7 +5,7 @@ import { useAuth } from '../../features/auth/store/authContext';
 
 const AdminSidebar = ({ isOpen, onClose }) => {
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const [openMenu, setOpenMenu] = useState('settings');
 
   const menuItems = [
@@ -13,56 +13,68 @@ const AdminSidebar = ({ isOpen, onClose }) => {
       title: 'Tổng quan',
       path: '/admin/dashboard',
       icon: '📊',
+      permission: 'dashboard.read',
     },
     {
       title: 'Hỗ trợ khách hàng',
       path: '/admin/chat',
       icon: '💬',
+      permission: 'chat.read',
     },
     {
       title: 'Quản lý Danh mục',
       path: '/admin/categories',
       icon: '📁',
+      permission: 'categories.read',
     },
     {
       title: 'Quản lý Thương hiệu',
       path: '/admin/brands',
       icon: '⭐',
+      permission: 'brands.read',
     },
     {
       title: 'Quản lý Sản phẩm',
       path: '/admin/products',
       icon: '📦',
+      permission: 'products.read',
     },
     {
       title: 'Giảm giá & KM',
       icon: '🏷️',
+      permission: 'flash_sales.read',
       children: [
         {
           title: 'Mã giảm giá',
           path: '/admin/coupons',
+          adminOnly: true,
         },
         {
           title: 'Flash Sale',
           path: '/admin/flashSales',
+          permission: 'flash_sales.read',
         },
       ],
     },
     {
       title: 'Quản lý bán hàng',
       icon: '🧾',
+      permission: 'orders.read',
       children: [
         {
           title: 'Đơn hàng',
           path: '/admin/sales/orders',
+          permission: 'orders.read',
         },
         {
           title: 'Thanh toán',
           path: '/admin/sales/payments',
+          permission: 'payments.read',
         },
          {
           title: 'Trả hàng',
           path: '/admin/sales/returns',
+          permission: 'returns.read',
         },
       ],
     },
@@ -70,25 +82,36 @@ const AdminSidebar = ({ isOpen, onClose }) => {
       title: 'Quản lý kho',
       path: '/admin/inventory',
       icon: '🏬',
+      permission: 'inventory.read',
     },
     {
       title: 'Quản lý người dùng',
       path: '/admin/users',
       icon: '👥',
+      adminOnly: true,
+    },
+    {
+      title: 'Phân quyền',
+      path: '/admin/role-permissions',
+      icon: '🔐',
+      adminOnly: true,
     },
     {
       title: 'Quản lý đánh giá',
       path: '/admin/reviews',
       icon: '⭐',
+      permission: 'reviews.read',
     },
     {
       title: 'Nhật ký hệ thống',
       path: '/admin/audit-logs',
       icon: '📋',
+      adminOnly: true,
     },
     {
       title: 'Cài đặt',
       icon: '⚙️',
+      adminOnly: true,
       children: [
         {
           title: 'Thông tin cửa hàng',
@@ -101,6 +124,31 @@ const AdminSidebar = ({ isOpen, onClose }) => {
       ],
     },
   ];
+
+  const visibleMenuItems = menuItems
+    .filter(item =>
+      item.adminOnly
+        ? user?.role?.toLowerCase() === 'admin'
+        : !item.permission || hasPermission(item.permission)
+    )
+    .map(item => {
+      if (!item.children) {
+        return item;
+      }
+
+      return {
+        ...item,
+        children: item.children.filter(child =>
+          child.adminOnly
+            ? user?.role?.toLowerCase() === 'admin'
+            : !child.permission ||
+              hasPermission(child.permission)
+        )
+      };
+    })
+    .filter(item =>
+      !item.children || item.children.length > 0
+    );
 
   const handleLinkClick = () => {
     if (onClose) {
@@ -162,7 +210,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
 
         <nav className="custom-scrollbar flex-1 overflow-y-auto py-6">
           <ul className="space-y-1 px-2.5">
-            {menuItems.map(item => {
+            {visibleMenuItems.map(item => {
               if (item.children) {
                 const isOpen = openMenu === item.title;
 

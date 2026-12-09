@@ -72,6 +72,33 @@ const inventoryService = {
     return result.transaction;
   },
 
+  exportStock: async (data, userId) => {
+    const quantity = Number(data.quantity);
+    const result = await inventoryRepository.exportStockTransaction({
+      productVariantId: data.productVariantId,
+      idempotencyKey: data.idempotencyKey,
+      quantity,
+      note: data.note.trim(),
+      createdBy: userId
+    });
+
+    if (result.replayed) {
+      return result.transaction;
+    }
+
+    await notifyLowStock(result.lowStockVariant);
+    await createInventoryAuditLog({
+      userId,
+      action: 'EXPORT_STOCK',
+      productVariantId: data.productVariantId,
+      quantity: -quantity,
+      previousStockQuantity: result.previousStockQuantity,
+      stockQuantity: result.stockQuantity
+    });
+
+    return result.transaction;
+  },
+
   adjustStock: async (data, userId) => {
     const quantity = Number(data.quantity);
     const result =

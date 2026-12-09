@@ -22,6 +22,26 @@ const inventoryController = {
     }
   },
 
+  exportStock: async (req, res) => {
+    try {
+      const transaction = await inventoryService.exportStock(
+        req.body,
+        req.user.userId
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: INVENTORY_MESSAGES.EXPORT_SUCCESS,
+        data: transaction
+      });
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      });
+    }
+  },
+
   adjustStock: async (req, res) => {
     try {
       const transaction = await inventoryService.adjustStock(

@@ -6,7 +6,8 @@ const ChatInput = ({
   onTypingStart,
   onTypingStop,
   sending = false,
-  uploading = false
+  uploading = false,
+  canSend = true
 }) => {
 
   const [content, setContent] = useState('');
@@ -14,7 +15,7 @@ const ChatInput = ({
   const [previewUrl, setPreviewUrl] = useState(null);
   const fileInputRef = useRef(null);
 
-  const disabled = sending || uploading;
+  const disabled = sending || uploading || !canSend;
 
   useEffect(() => {
     return () => onTypingStop?.();
@@ -23,7 +24,7 @@ const ChatInput = ({
   const handleSubmit = async e => {
     e?.preventDefault();
 
-    if (disabled) return;
+    if (disabled || !canSend) return;
 
     if (file) {
       onTypingStop?.();
@@ -140,6 +141,7 @@ const ChatInput = ({
             type="button"
             onClick={removeFile}
             disabled={disabled}
+            title={canSend ? undefined : 'Bạn không có quyền gửi tin nhắn'}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-200 hover:text-gray-700 disabled:opacity-40"
             aria-label="Xóa tập tin"
           >
@@ -155,12 +157,14 @@ const ChatInput = ({
           className="hidden"
           onChange={handleFileChange}
           disabled={disabled}
+          title={canSend ? undefined : 'Bạn không có quyền gửi tin nhắn'}
         />
 
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled}
+          title={canSend ? undefined : 'Bạn không có quyền gửi tin nhắn'}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Đính kèm tập tin"
         >
@@ -187,6 +191,7 @@ const ChatInput = ({
             file ? 'Nhấn gửi để gửi tập tin...' : 'Nhập tin nhắn...'
           }
           disabled={disabled || !!file}
+          title={canSend ? undefined : 'Bạn không có quyền gửi tin nhắn'}
           rows={1}
           className="max-h-24 min-h-[38px] flex-1 resize-none bg-transparent py-2 text-xs text-gray-800 outline-none placeholder:text-gray-400 disabled:opacity-50"
         />
@@ -194,10 +199,11 @@ const ChatInput = ({
         <button
           type="submit"
           disabled={disabled || (!content.trim() && !file)}
+          title={canSend ? undefined : 'Bạn không có quyền gửi tin nhắn'}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Gửi"
         >
-          {disabled ? (
+          {sending || uploading ? (
             <svg
               className="h-4 w-4 animate-spin"
               viewBox="0 0 24 24"

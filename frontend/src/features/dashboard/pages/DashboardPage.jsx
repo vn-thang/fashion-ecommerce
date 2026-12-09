@@ -13,8 +13,13 @@ import CategoryRevenueChart from '../components/CategoryRevenueChart';
 import BrandRevenueChart from '../components/BrandRevenueChart';
 
 import { useDashboard } from '../hooks/useDashboard';
+import { useAuth } from '../../auth/store/authContext';
 
 const DashboardPage = () => {
+  const { user } = useAuth();
+  const showAdminMetrics =
+    user?.role?.toLowerCase() === 'admin';
+
   const {
     loading,
 
@@ -49,15 +54,18 @@ const DashboardPage = () => {
       <SummaryCards
         summary={summary}
         loading={loading}
+        showAdminMetrics={showAdminMetrics}
       />
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <div className={`grid grid-cols-1 gap-6 ${showAdminMetrics ? 'xl:grid-cols-3' : ''}`}>
 
-        <div className="xl:col-span-2">
-          <RevenueChart
-            data={revenueChart}
-            loading={loading}
-          />
-        </div>
+        {showAdminMetrics && (
+          <div className="xl:col-span-2">
+            <RevenueChart
+              data={revenueChart}
+              loading={loading}
+            />
+          </div>
+        )}
 
         <OrderStatusChart
           data={orderStatusChart}
@@ -65,32 +73,36 @@ const DashboardPage = () => {
         />
 
       </div>
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-6 ${showAdminMetrics ? 'xl:grid-cols-2' : ''}`}>
 
         <TopProducts
           products={topProducts}
           loading={loading}
         />
 
-        <TopCustomers
-          customers={topCustomers}
-          loading={loading}
-        />
+        {showAdminMetrics && (
+          <TopCustomers
+            customers={topCustomers}
+            loading={loading}
+          />
+        )}
 
       </div>
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      {showAdminMetrics && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
 
-        <CategoryRevenueChart
-          data={categoryRevenue}
-          loading={loading}
-        />
+          <CategoryRevenueChart
+            data={categoryRevenue}
+            loading={loading}
+          />
 
-        <BrandRevenueChart
-          data={brandRevenue}
-          loading={loading}
-        />
+          <BrandRevenueChart
+            data={brandRevenue}
+            loading={loading}
+          />
 
-      </div>
+        </div>
+      )}
 
     </div>
   );

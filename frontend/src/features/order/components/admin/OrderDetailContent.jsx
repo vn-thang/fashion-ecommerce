@@ -53,7 +53,7 @@ const ORDER_STATUS = {
   },
 };
 
-const OrderDetailContent = ({ order, onUpdateStatus, onOpenCancel }) => {
+const OrderDetailContent = ({ order, onUpdateStatus, onOpenCancel, canUpdate = true, canCancel = true }) => {
   if (!order) return null;
 
   const payment = order.payment || {};
@@ -172,6 +172,8 @@ const paymentStatus =
     className="w-full rounded-lg border border-gray-300 bg-slate-50 px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
     value={order.status}
     onChange={(e) => onUpdateStatus(order.id, e.target.value)}
+    disabled={!canUpdate}
+    title={canUpdate ? undefined : 'Bạn không có quyền cập nhật đơn hàng'}
   >
     <option value="PENDING">⏳ Chờ xác nhận</option>
     <option value="PROCESSING">📦 Đang xử lý</option>
@@ -185,6 +187,8 @@ const paymentStatus =
       <button
         type="button"
         onClick={onOpenCancel}
+        disabled={!canCancel}
+        title={canCancel ? undefined : 'Bạn không có quyền hủy đơn hàng'}
         className="
           flex w-full items-center justify-center gap-2
           rounded-lg border border-red-200

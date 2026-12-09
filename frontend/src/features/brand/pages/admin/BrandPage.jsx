@@ -7,8 +7,12 @@ import BrandTable from '../../components/admin/BrandTable';
 import BrandForm from '../../components/admin/BrandForm';
 
 import { useBrand } from '../../hooks/useBrand';
+import { useAuth } from '../../../auth/store/authContext';
 
 const BrandPage = () => {
+  const { hasPermission } = useAuth();
+  const canCreate = hasPermission('brands.create');
+  const canUpdate = hasPermission('brands.update');
   const {
     loading,
 
@@ -44,6 +48,7 @@ const BrandPage = () => {
 
         <BrandHeader
           onAdd={openCreateModal}
+          canCreate={canCreate}
           search={search}
           onSearch={handleSearchInput}
           onSearchClick={handleSearch}
@@ -61,6 +66,7 @@ const BrandPage = () => {
   onEdit={openEditModal}
   onDeactivate={handleDeactivate}
   onActivate={handleActivate}
+  canUpdate={canUpdate}
 />
 
       </div>
@@ -83,6 +89,12 @@ const BrandPage = () => {
             </Button>
 
             <Button
+              disabled={editing ? !canUpdate : !canCreate}
+              title={
+                editing
+                  ? !canUpdate ? 'Bạn không có quyền cập nhật thương hiệu.' : undefined
+                  : !canCreate ? 'Bạn không có quyền tạo thương hiệu.' : undefined
+              }
               onClick={
                 editing
                   ? handleUpdate

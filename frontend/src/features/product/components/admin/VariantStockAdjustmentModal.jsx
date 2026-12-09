@@ -2,7 +2,7 @@ import Modal from '../../../../shared/components/Modal';
 import Button from '../../../../shared/components/Button';
 import Input from '../../../../shared/components/Input';
 
-const VariantStockAdjustmentModal = ({ isOpen, onClose, variant, quantity, note, loading, onQuantityChange, onNoteChange, onSubmit }) => {
+const VariantStockAdjustmentModal = ({ isOpen, onClose, variant, quantity, note, loading, onQuantityChange, onNoteChange, onSubmit, canUpdate = true }) => {
   if (!variant) return null;
 
   const currentStock = Number(variant.stockQuantity) || 0;
@@ -21,7 +21,15 @@ const VariantStockAdjustmentModal = ({ isOpen, onClose, variant, quantity, note,
       footer={
         <div className="flex justify-end gap-3">
           <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>Hủy</Button>
-          <Button type="button" onClick={onSubmit} isLoading={loading} disabled={loading || !isValidQuantity || isInvalidStock}>Xác nhận điều chỉnh</Button>
+          <Button
+            type="button"
+            onClick={onSubmit}
+            isLoading={loading}
+            disabled={loading || !canUpdate || !isValidQuantity || isInvalidStock}
+            title={canUpdate ? undefined : 'Bạn không có quyền cập nhật sản phẩm'}
+          >
+            Xác nhận điều chỉnh
+          </Button>
         </div>
       }
     >

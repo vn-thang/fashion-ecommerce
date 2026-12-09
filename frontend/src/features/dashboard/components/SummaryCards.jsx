@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   ChevronRight
 } from 'lucide-react';
+import { useAuth } from '../../auth/store/authContext';
 
 const cards = [
   {
@@ -25,21 +26,24 @@ const cards = [
     title: 'Đơn hàng',
     icon: ShoppingCart,
     color: 'bg-blue-100 text-blue-600',
-    path: '/admin/sales/orders'
+    path: '/admin/sales/orders',
+    permission: 'orders.read'
   },
   {
     key: 'newCustomers',
     title: 'Khách hàng mới',
     icon: Users,
     color: 'bg-violet-100 text-violet-600',
-    path: '/admin/users'
+    path: '/admin/users',
+    permission: 'users.read'
   },
   {
     key: 'soldProducts',
     title: 'Sản phẩm đã bán',
     icon: Package,
     color: 'bg-orange-100 text-orange-600',
-    path: '/admin/sales/orders'
+    path: '/admin/sales/orders',
+    permission: 'orders.read'
   },
   {
     key: 'pendingOrders',
@@ -47,6 +51,7 @@ const cards = [
     icon: Clock3,
     color: 'bg-yellow-100 text-yellow-600',
     path: '/admin/sales/orders',
+    permission: 'orders.read',
     state: {
       status: 'PENDING'
     }
@@ -57,6 +62,7 @@ const cards = [
     icon: Truck,
     color: 'bg-cyan-100 text-cyan-600',
     path: '/admin/sales/orders',
+    permission: 'orders.read',
     state: {
       status: 'SHIPPING'
     }
@@ -67,6 +73,7 @@ const cards = [
     icon: XCircle,
     color: 'bg-red-100 text-red-600',
     path: '/admin/sales/orders',
+    permission: 'orders.read',
     state: {
       status: 'CANCELLED'
     }
@@ -77,6 +84,7 @@ const cards = [
     icon: AlertTriangle,
     color: 'bg-pink-100 text-pink-600',
     path: '/admin/products',
+    permission: 'products.read',
     state: {
       lowStock: true
     }
@@ -90,11 +98,22 @@ const formatMoney = value =>
     maximumFractionDigits: 0
   }).format(value || 0);
 
-const SummaryCards = ({ summary }) => {
+const SummaryCards = ({
+  summary,
+  showAdminMetrics = true
+}) => {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const visibleCards = showAdminMetrics
+    ? cards
+    : cards.filter(
+        card =>
+          card.key !== 'revenue' &&
+          card.key !== 'newCustomers'
+      );
 
   const handleNavigate = card => {
-    if (!card.path) return;
+    if (!card.path || !hasPermission(card.permission)) return;
 
     navigate(card.path, {
       state: card.state || {}
@@ -103,19 +122,40 @@ const SummaryCards = ({ summary }) => {
 
   return (
     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map(card => {
+      {visibleCards.map(card => {
         const Icon = card.icon;
+        const canNavigate =
+          card.path && hasPermission(card.permission);
 
         return (
           <div
             key={card.key}
             onClick={() => handleNavigate(card)}
+            role={card.path ? 'button' : undefined}
+            tabIndex={card.path ? (canNavigate ? 0 : -1) : undefined}
+            aria-disabled={card.path ? !canNavigate : undefined}
+            onKeyDown={event => {
+              if (
+                canNavigate &&
+                (event.key === 'Enter' || event.key === ' ')
+              ) {
+                event.preventDefault();
+                handleNavigate(card);
+              }
+            }}
+            title={
+              card.path && !canNavigate
+                ? 'Bạn không có quyền truy cập chức năng này'
+                : undefined
+            }
             className={`
               group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm
               transition-all duration-300
               ${
-                card.path
+                canNavigate
                   ? 'cursor-pointer hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg'
+                  : card.path
+                    ? 'cursor-not-allowed opacity-60'
                   : ''
               }
             `}

@@ -7,8 +7,13 @@ import ProductForm from '../../components/admin/ProductForm';
 import ProductImageGallery from '../../components/admin/ProductImageGallery';
 import ProductVariantManager from '../../components/admin/ProductVariantManager';
 import { useProductAdmin } from '../../hooks/useProductAdmin';
+import { useAuth } from '../../../auth/store/authContext';
 
 const ProductPage = () => {
+  const { hasPermission } = useAuth();
+  const canCreateProduct = hasPermission('products.create');
+  const canUpdateProduct = hasPermission('products.update');
+
   const {
     products,
     categories,
@@ -50,7 +55,7 @@ const ProductPage = () => {
   return (
     <>
       <div className="space-y-6 max-w-[1600px] mx-auto animate-fadeIn">
-        <ProductHeader onAdd={openCreateModal} />
+        <ProductHeader onAdd={openCreateModal} canCreate={canCreateProduct} />
 
         <ProductFilter
           filters={filters}
@@ -88,6 +93,12 @@ const ProductPage = () => {
             <Button
               variant={editing ? 'secondary' : 'primary'}
               onClick={editing ? handleUpdate : handleCreate}
+              disabled={editing ? !canUpdateProduct : !canCreateProduct}
+              title={
+                editing
+                  ? canUpdateProduct ? undefined : 'Bạn không có quyền cập nhật sản phẩm'
+                  : canCreateProduct ? undefined : 'Bạn không có quyền tạo sản phẩm'
+              }
               className={
                 editing
                   ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-none'

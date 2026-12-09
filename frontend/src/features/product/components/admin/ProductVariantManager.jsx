@@ -1,8 +1,13 @@
 import Button from '../../../../shared/components/Button';
 import { useProductVariantAdmin } from '../../hooks/useProductVariantAdmin';
 import VariantStockAdjustmentModal from './VariantStockAdjustmentModal';
+import { useAuth } from '../../../auth/store/authContext';
 
 const ProductVariantManager = ({ productId }) => {
+  const { hasPermission } = useAuth();
+  const canCreateProduct = hasPermission('products.create');
+  const canUpdateProduct = hasPermission('products.update');
+  const canDeleteProduct = hasPermission('products.delete');
   const {
   variants,
   form,
@@ -60,7 +65,16 @@ const ProductVariantManager = ({ productId }) => {
           </div>
 
           <div className="flex flex-col gap-2 justify-end">
-            <Button type="submit" disabled={isLoading} className={`w-full text-white py-2 ${editingId ? 'bg-amber-500 hover:bg-amber-600' : 'bg-indigo-600 hover:bg-indigo-700'}`}>
+            <Button
+              type="submit"
+              disabled={isLoading || (editingId ? !canUpdateProduct : !canCreateProduct)}
+              title={
+                editingId
+                  ? canUpdateProduct ? undefined : 'Bạn không có quyền cập nhật sản phẩm'
+                  : canCreateProduct ? undefined : 'Bạn không có quyền tạo sản phẩm'
+              }
+              className={`w-full text-white py-2 ${editingId ? 'bg-amber-500 hover:bg-amber-600' : 'bg-indigo-600 hover:bg-indigo-700'}`}
+            >
               {isLoading ? 'Đang lưu...' : editingId ? 'Lưu thay đổi' : '➕ Thêm'}
             </Button>
 
@@ -181,6 +195,8 @@ const ProductVariantManager = ({ productId }) => {
                     <button
                       type="button"
                       onClick={() => openStockAdjustment(v)}
+                      disabled={!canUpdateProduct}
+                      title={canUpdateProduct ? undefined : 'Bạn không có quyền cập nhật sản phẩm'}
                       className="text-indigo-600 hover:text-indigo-800 font-medium bg-indigo-50 px-2 py-1 rounded transition-colors"
                     >
                       Điều chỉnh kho
@@ -189,6 +205,8 @@ const ProductVariantManager = ({ productId }) => {
                     <button
                       type="button"
                       onClick={() => handleEditClick(v)}
+                      disabled={!canUpdateProduct}
+                      title={canUpdateProduct ? undefined : 'Bạn không có quyền cập nhật sản phẩm'}
                       className="text-amber-600 hover:text-amber-800 font-medium bg-amber-50 px-2 py-1 rounded transition-colors"
                     >
                       Sửa
@@ -197,6 +215,8 @@ const ProductVariantManager = ({ productId }) => {
                     <button
                       type="button"
                       onClick={() => handleDeleteVariant(v.id)}
+                      disabled={!canDeleteProduct}
+                      title={canDeleteProduct ? undefined : 'Bạn không có quyền xóa sản phẩm'}
                       className="text-rose-500 hover:text-rose-700 font-medium bg-rose-50 px-2 py-1 rounded transition-colors"
                     >
                       Ẩn
@@ -206,6 +226,8 @@ const ProductVariantManager = ({ productId }) => {
                   <button
                     type="button"
                     onClick={() => handleActivateVariant(v.id)}
+                    disabled={!canUpdateProduct}
+                    title={canUpdateProduct ? undefined : 'Bạn không có quyền cập nhật sản phẩm'}
                     className="text-emerald-700 hover:text-emerald-800 font-semibold bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-colors"
                   >
                     Hiện lại
@@ -231,6 +253,7 @@ const ProductVariantManager = ({ productId }) => {
   onQuantityChange={handleAdjustmentQuantityChange}
   onNoteChange={handleAdjustmentNoteChange}
   onSubmit={adjustStock}
+  canUpdate={canUpdateProduct}
 />
     </div>
   );

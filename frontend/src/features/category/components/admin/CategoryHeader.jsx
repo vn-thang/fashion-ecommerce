@@ -2,6 +2,7 @@ import Button from '../../../../shared/components/Button';
 
 const CategoryHeader = ({
   onAdd,
+  canCreate,
   search,
   onSearch,
   onSearchClick
@@ -25,6 +26,8 @@ const CategoryHeader = ({
           variant="primary"
           className="px-5 font-semibold"
           onClick={onAdd}
+          disabled={!canCreate}
+          title={!canCreate ? 'Bạn không có quyền tạo danh mục.' : undefined}
         >
           ＋ Thêm danh mục mới
         </Button>

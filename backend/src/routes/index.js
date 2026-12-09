@@ -11,6 +11,8 @@ const productAdminRoutes = require('../modules/product/admin/product.admin.route
 const cartRoutes = require('../modules/cart/cart.routes');
 const userRoutes = require('../modules/user/user.routes');
 const userAdminRoutes = require('../modules/user/admin/adminUser.route');
+const rolePermissionRoutes =
+  require('../modules/rolePermission/rolePermission.routes');
 const couponRoutes = require('../modules/coupon/coupon.routes');
 const couponAdminRoutes = require('../modules/coupon/admin/coupon.admin.route');
 const orderRoutes = require('../modules/order/order.route');
@@ -41,6 +43,7 @@ router.use('/admin/products', productAdminRoutes);
 router.use('/cart', cartRoutes);   
 router.use('/users', userRoutes);  
 router.use('/admin/users', userAdminRoutes);  
+router.use('/admin/role-permissions', rolePermissionRoutes);
 router.use('/coupons', couponRoutes);
 router.use('/admin/coupons', couponAdminRoutes);
 router.use('/order', orderRoutes);

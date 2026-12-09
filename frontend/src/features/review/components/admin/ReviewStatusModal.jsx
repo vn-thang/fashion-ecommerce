@@ -1,7 +1,7 @@
 import Modal from '../../../../shared/components/Modal';
 import Button from '../../../../shared/components/Button';
 
-const ReviewStatusModal = ({ isOpen, onClose, review, onConfirm, isLoading }) => {
+const ReviewStatusModal = ({ isOpen, onClose, review, onConfirm, isLoading, canUpdate = true }) => {
   if (!review) return null;
 
   const isHidden = review.isHidden;
@@ -20,7 +20,8 @@ const ReviewStatusModal = ({ isOpen, onClose, review, onConfirm, isLoading }) =>
             variant={isHidden ? 'primary' : 'danger'}
             onClick={onConfirm}
             isLoading={isLoading}
-            disabled={isLoading}
+            disabled={isLoading || !canUpdate}
+            title={canUpdate ? undefined : 'Bạn không có quyền kiểm duyệt đánh giá'}
           >
             {isHidden ? 'Hiển thị lại' : 'Ẩn đánh giá'}
           </Button>

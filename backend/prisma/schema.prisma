@@ -9,41 +9,70 @@ datasource db {
 
 // 1. Users
 model User {
-  id                  String               @id @default(uuid()) @db.Uuid
-  email               String               @unique @db.VarChar(255)
-  passwordHash        String?              @db.VarChar(500)
-  fullName            String?              @db.VarChar(255)
-  phoneNumber         String?              @unique @db.VarChar(20)
-  avatarUrl           String?              @db.Text
-  totalPoints         Int                  @default(0)
-  role                String               @default("Customer") @db.VarChar(20) // Admin, Customer
-  isActive            Boolean              @default(true)
-  emailVerified Boolean @default(false)
-  isOnline            Boolean              @default(false)
-  lastSeenAt          DateTime?            @db.Timestamp
-  createdAt           DateTime             @default(now()) @db.Timestamp
-  updatedAt           DateTime             @updatedAt @db.Timestamp
-  
-  refreshTokens       RefreshToken[]
-  addresses           UserAddress[]
-  inventoryLines      InventoryTransaction[]
-  cart                Cart?
-  wishlists           Wishlist[]
-  orders              Order[]
-  couponUsages        CouponUsage[]
-  reviews             Review[]
-  notifications       Notification[]
-  devices             UserDevice[]
+  id            String    @id @default(uuid()) @db.Uuid
+  email         String    @unique @db.VarChar(255)
+  passwordHash  String?   @db.VarChar(500)
+  fullName      String?   @db.VarChar(255)
+  phoneNumber   String?   @unique @db.VarChar(20)
+  avatarUrl     String?   @db.Text
+  totalPoints   Int       @default(0)
+  role          String    @default("Customer") @db.VarChar(20) // Admin, Customer
+  isActive      Boolean   @default(true)
+  emailVerified Boolean   @default(false)
+  isOnline      Boolean   @default(false)
+  lastSeenAt    DateTime? @db.Timestamp
+  createdAt     DateTime  @default(now()) @db.Timestamp
+  updatedAt     DateTime  @updatedAt @db.Timestamp
+
+  refreshTokens            RefreshToken[]
+  addresses                UserAddress[]
+  inventoryLines           InventoryTransaction[]
+  cart                     Cart?
+  wishlists                Wishlist[]
+  orders                   Order[]
+  couponUsages             CouponUsage[]
+  reviews                  Review[]
+  notifications            Notification[]
+  devices                  UserDevice[]
   customerConversations    Conversation[]            @relation("CustomerConversations")
   conversationParticipants ConversationParticipant[]
   sentMessages             Message[]                 @relation("SentMessages")
-  loyaltyTransactions LoyaltyTransaction[]
-  auditLogs           AuditLog[]
-  passwordResetTokens PasswordResetToken[]
-  emailVerificationTokens    EmailVerificationToken[]
-  returnRequests ReturnRequest[]
+  loyaltyTransactions      LoyaltyTransaction[]
+  auditLogs                AuditLog[]
+  passwordResetTokens      PasswordResetToken[]
+  emailVerificationTokens  EmailVerificationToken[]
+  returnRequests           ReturnRequest[]
 
   @@index([role])
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(20)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamp
+
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamp
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId       String @db.Uuid
+  permissionId String @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
 }
 
 // 2. RefreshTokens
@@ -55,7 +84,7 @@ model RefreshToken {
   revokedAt DateTime? @db.Timestamp
   createdAt DateTime  @default(now()) @db.Timestamp
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // 3. PasswordResetTokens
@@ -99,62 +128,63 @@ model UserAddress {
   isDefault    Boolean  @default(false)
   createdAt    DateTime @default(now()) @db.Timestamp
 
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
 // 6. Categories
 model Category {
-  id          String     @id @default(uuid()) @db.Uuid
-  parentId    String?    @db.Uuid
-  name        String     @db.VarChar(255)
-  slug        String     @unique @db.VarChar(255)
-  description String?    @db.Text
-  status      String     @default("ACTIVE") @db.VarChar(20)
-  createdAt   DateTime   @default(now()) @db.Timestamp
-  updatedAt   DateTime   @updatedAt @db.Timestamp
+  id          String   @id @default(uuid()) @db.Uuid
+  parentId    String?  @db.Uuid
+  name        String   @db.VarChar(255)
+  slug        String   @unique @db.VarChar(255)
+  description String?  @db.Text
+  status      String   @default("ACTIVE") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @db.Timestamp
+  updatedAt   DateTime @updatedAt @db.Timestamp
 
-  parent      Category?  @relation("CategoryToCategory", fields: [parentId], references: [id], onDelete: Cascade)
-  children    Category[] @relation("CategoryToCategory")
-  products    Product[]
+  parent   Category?  @relation("CategoryToCategory", fields: [parentId], references: [id], onDelete: Cascade)
+  children Category[] @relation("CategoryToCategory")
+  products Product[]
 
   @@index([parentId, status])
 }
 
 // 7. Brands
 model Brand {
-  id        String    @id @default(uuid()) @db.Uuid
-  name      String    @db.VarChar(255)
-  slug      String    @unique @db.VarChar(255)
-  logoUrl   String?   @db.Text
-  status    String     @default("ACTIVE") @db.VarChar(20)
-  createdAt DateTime  @default(now()) @db.Timestamp
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(255)
+  slug      String   @unique @db.VarChar(255)
+  logoUrl   String?  @db.Text
+  status    String   @default("ACTIVE") @db.VarChar(20)
+  createdAt DateTime @default(now()) @db.Timestamp
 
-  products  Product[]
+  products Product[]
 }
 
 // 8. Products
 model Product {
-  id           String           @id @default(uuid()) @db.Uuid
-  categoryId   String           @db.Uuid
-  brandId      String           @db.Uuid
-  name         String           @db.VarChar(255)
-  slug         String           @unique @db.VarChar(255)
-  thumbnailUrl String?          @db.Text
-  description  String?          @db.Text
-  status       String           @db.VarChar(20)
-  soldCount    Int              @default(0)       // Lượt bán (như mình vừa bàn)
-  reviewCount  Int              @default(0)       // Tổng số lượng đánh giá
-  rating       Decimal          @default(0.0) @db.Decimal(3, 2) // Sao trung bình (VD: 4.85)
-  createdAt    DateTime         @default(now()) @db.Timestamp
-  updatedAt    DateTime         @updatedAt @db.Timestamp
+  id           String   @id @default(uuid()) @db.Uuid
+  categoryId   String   @db.Uuid
+  brandId      String   @db.Uuid
+  name         String   @db.VarChar(255)
+  slug         String   @unique @db.VarChar(255)
+  thumbnailUrl String?  @db.Text
+  description  String?  @db.Text
+  status       String   @db.VarChar(20)
+  soldCount    Int      @default(0) // Lượt bán (như mình vừa bàn)
+  reviewCount  Int      @default(0) // Tổng số lượng đánh giá
+  rating       Decimal  @default(0.0) @db.Decimal(3, 2) // Sao trung bình (VD: 4.85)
+  createdAt    DateTime @default(now()) @db.Timestamp
+  updatedAt    DateTime @updatedAt @db.Timestamp
 
-  category     Category         @relation(fields: [categoryId], references: [id])
-  brand        Brand            @relation(fields: [brandId], references: [id])
-  images       ProductImage[]
-  variants     ProductVariant[]
-  wishlists    Wishlist[]
-  reviews      Review[]
+  category  Category         @relation(fields: [categoryId], references: [id])
+  brand     Brand            @relation(fields: [brandId], references: [id])
+  images    ProductImage[]
+  variants  ProductVariant[]
+  wishlists Wishlist[]
+  reviews   Review[]
 
   @@index([categoryId, status])
   @@index([brandId, status])
@@ -168,69 +198,72 @@ model ProductImage {
   displayOrder Int      @default(0)
   createdAt    DateTime @default(now()) @db.Timestamp
 
-  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
   @@index([productId, displayOrder])
 }
 
 // 10. ProductVariants
 model ProductVariant {
-  id                    String                 @id @default(uuid()) @db.Uuid
-  productId             String                 @db.Uuid
-  sku                   String                 @unique @db.VarChar(100)
-  color                 String?                @db.VarChar(50)
-  size                  String?                @db.VarChar(20)
-  price                 Decimal                @db.Decimal(18, 2)
-  stockQuantity         Int                    @default(0)
-  status                String                 @db.VarChar(20)
-  createdAt             DateTime               @default(now()) @db.Timestamp
-  updatedAt             DateTime               @updatedAt @db.Timestamp
+  id            String   @id @default(uuid()) @db.Uuid
+  productId     String   @db.Uuid
+  sku           String   @unique @db.VarChar(100)
+  color         String?  @db.VarChar(50)
+  size          String?  @db.VarChar(20)
+  price         Decimal  @db.Decimal(18, 2)
+  stockQuantity Int      @default(0)
+  status        String   @db.VarChar(20)
+  createdAt     DateTime @default(now()) @db.Timestamp
+  updatedAt     DateTime @updatedAt @db.Timestamp
 
   product               Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
   inventoryTransactions InventoryTransaction[]
   cartItems             CartItem[]
   orderItems            OrderItem[]
   flashSaleVariants     FlashSaleVariant[]
+
   @@index([productId, status])
 }
 
 // 11. InventoryTransactions
 model InventoryTransaction {
-  id               String         @id @default(uuid()) @db.Uuid
-  productVariantId String         @db.Uuid
-  idempotencyKey   String?        @unique @db.VarChar(100)
-  type             String         @db.VarChar(20) // Import, Export, Adjustment
+  id               String   @id @default(uuid()) @db.Uuid
+  productVariantId String   @db.Uuid
+  idempotencyKey   String?  @unique @db.VarChar(100)
+  type             String   @db.VarChar(20) // Import, Export, Adjustment
   quantity         Int
   balanceAfter     Int?
-  note             String?        @db.Text
-  createdBy        String         @db.Uuid
-  createdAt        DateTime       @default(now()) @db.Timestamp
+  note             String?  @db.Text
+  createdBy        String   @db.Uuid
+  createdAt        DateTime @default(now()) @db.Timestamp
 
-  variant          ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
-  user             User           @relation(fields: [createdBy], references: [id])
+  variant ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  user    User           @relation(fields: [createdBy], references: [id])
+
   @@index([productVariantId, createdAt])
   @@index([createdBy])
 }
 
 // 12. Carts
 model Cart {
-  id        String     @id @default(uuid()) @db.Uuid
-  userId    String     @unique @db.Uuid
-  createdAt DateTime   @default(now()) @db.Timestamp
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamp
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items     CartItem[]
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
 }
 
 // 13. CartItems
 model CartItem {
-  id               String         @id @default(uuid()) @db.Uuid
-  cartId           String         @db.Uuid
-  productVariantId String         @db.Uuid
-  quantity         Int            @default(1)
-  createdAt        DateTime       @default(now()) @db.Timestamp
+  id               String   @id @default(uuid()) @db.Uuid
+  cartId           String   @db.Uuid
+  productVariantId String   @db.Uuid
+  quantity         Int      @default(1)
+  createdAt        DateTime @default(now()) @db.Timestamp
 
-  cart             Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  variant          ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
 
   @@unique([cartId, productVariantId])
 }
@@ -242,43 +275,44 @@ model Wishlist {
   productId String   @db.Uuid
   createdAt DateTime @default(now()) @db.Timestamp
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([userId, productId])
 }
 
 // 15. Orders
 model Order {
-  id             String        @id @default(uuid()) @db.Uuid
-  userId         String        @db.Uuid
-  orderNumber    String        @unique @db.VarChar(50)
-  status         String        @db.VarChar(30)
-  receiverName   String        @db.VarChar(255)
-  phoneNumber    String        @db.VarChar(20)
-  province       String        @db.VarChar(100)
-  ward           String        @db.VarChar(100)
-  addressLine    String        @db.VarChar(500)
-  subtotal       Decimal       @db.Decimal(18, 2)
-  discountAmount Decimal       @db.Decimal(18, 2)
-  shippingFee    Decimal       @db.Decimal(18, 2)
-  totalAmount    Decimal       @db.Decimal(18, 2)
-  couponCode     String?       @db.VarChar(50)
-  note           String?       @db.Text
-  cancelledAt   DateTime? @db.Timestamp
-  cancelledBy   String?   @db.VarChar(30)
-  cancelReason  String?   @db.Text
-  idempotencyKey String?  @db.VarChar(100)
-  requestHash    String?  @db.VarChar(64)
-  createdAt      DateTime      @default(now()) @db.Timestamp
-  updatedAt      DateTime      @updatedAt @db.Timestamp
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @db.Uuid
+  orderNumber    String    @unique @db.VarChar(50)
+  status         String    @db.VarChar(30)
+  receiverName   String    @db.VarChar(255)
+  phoneNumber    String    @db.VarChar(20)
+  province       String    @db.VarChar(100)
+  ward           String    @db.VarChar(100)
+  addressLine    String    @db.VarChar(500)
+  subtotal       Decimal   @db.Decimal(18, 2)
+  discountAmount Decimal   @db.Decimal(18, 2)
+  shippingFee    Decimal   @db.Decimal(18, 2)
+  totalAmount    Decimal   @db.Decimal(18, 2)
+  couponCode     String?   @db.VarChar(50)
+  note           String?   @db.Text
+  cancelledAt    DateTime? @db.Timestamp
+  cancelledBy    String?   @db.VarChar(30)
+  cancelReason   String?   @db.Text
+  idempotencyKey String?   @db.VarChar(100)
+  requestHash    String?   @db.VarChar(64)
+  createdAt      DateTime  @default(now()) @db.Timestamp
+  updatedAt      DateTime  @updatedAt @db.Timestamp
 
-  user           User          @relation(fields: [userId], references: [id])
+  user           User                 @relation(fields: [userId], references: [id])
   items          OrderItem[]
   payment        Payment?
   couponUsages   CouponUsage[]
   returnRequests ReturnRequest[]
   statusHistory  OrderStatusHistory[]
+
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -293,32 +327,33 @@ model OrderStatusHistory {
   note      String?  @db.Text
   changedAt DateTime @default(now()) @db.Timestamp
 
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, changedAt])
 }
 
 // 16. OrderItems
 model OrderItem {
-  id               String         @id @default(uuid()) @db.Uuid
-  orderId          String         @db.Uuid
-  flashSaleVariantId String?        @db.Uuid
-  productVariantId String         @db.Uuid
-  productName      String         @db.VarChar(255)
-  color            String?        @db.VarChar(50)
-  size             String?        @db.VarChar(20)
-  originalPrice Decimal @default(0) @db.Decimal(18,2)
-  unitPrice        Decimal        @db.Decimal(18, 2)
-  quantity         Int
-  subtotal         Decimal        @db.Decimal(18, 2)
-  discountAmount Decimal @default(0) @db.Decimal(18, 2)
+  id                 String  @id @default(uuid()) @db.Uuid
+  orderId            String  @db.Uuid
+  flashSaleVariantId String? @db.Uuid
+  productVariantId   String  @db.Uuid
+  productName        String  @db.VarChar(255)
+  color              String? @db.VarChar(50)
+  size               String? @db.VarChar(20)
+  originalPrice      Decimal @default(0) @db.Decimal(18, 2)
+  unitPrice          Decimal @db.Decimal(18, 2)
+  quantity           Int
+  subtotal           Decimal @db.Decimal(18, 2)
+  discountAmount     Decimal @default(0) @db.Decimal(18, 2)
 
-  order            Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  variant          ProductVariant @relation(fields: [productVariantId], references: [id])
-  flashSaleVariant   FlashSaleVariant? @relation(fields: [flashSaleVariantId], references: [id])
+  order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant          ProductVariant    @relation(fields: [productVariantId], references: [id])
+  flashSaleVariant FlashSaleVariant? @relation(fields: [flashSaleVariantId], references: [id])
 
-  reviews          Review[]
+  reviews            Review[]
   returnRequestItems ReturnRequestItem[]
+
   @@index([orderId])
   @@index([productVariantId])
 }
@@ -330,7 +365,7 @@ model Payment {
   paymentMethod       String    @db.VarChar(30)
   status              String    @db.VarChar(30)
   amount              Decimal   @db.Decimal(18, 2)
-  refundedAmount Decimal @default(0) @db.Decimal(18, 2)
+  refundedAmount      Decimal   @default(0) @db.Decimal(18, 2)
   transactionRef      String?   @db.VarChar(255)
   transactionNo       String?   @db.VarChar(255)
   transactionDate     String?   @db.VarChar(14)
@@ -339,25 +374,25 @@ model Payment {
   createdAt           DateTime  @default(now()) @db.Timestamp
   updatedAt           DateTime  @updatedAt @db.Timestamp
 
-  order               Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
 
 // 18. Coupons
 model Coupon {
-  id                String        @id @default(uuid()) @db.Uuid
-  code              String        @unique @db.VarChar(50)
-  discountType      String        @db.VarChar(20)
-  discountValue     Decimal       @db.Decimal(18, 2)
-  minOrderAmount    Decimal       @db.Decimal(18, 2)
-  maxDiscountAmount Decimal       @db.Decimal(18, 2)
+  id                String   @id @default(uuid()) @db.Uuid
+  code              String   @unique @db.VarChar(50)
+  discountType      String   @db.VarChar(20)
+  discountValue     Decimal  @db.Decimal(18, 2)
+  minOrderAmount    Decimal  @db.Decimal(18, 2)
+  maxDiscountAmount Decimal  @db.Decimal(18, 2)
   usageLimit        Int
-  usedCount         Int           @default(0)
-  startDate         DateTime      @db.Timestamp
-  endDate           DateTime      @db.Timestamp
-  isActive          Boolean       @default(true)
-  notificationSent Boolean @default(false)
+  usedCount         Int      @default(0)
+  startDate         DateTime @db.Timestamp
+  endDate           DateTime @db.Timestamp
+  isActive          Boolean  @default(true)
+  notificationSent  Boolean  @default(false)
 
-  usages            CouponUsage[]
+  usages CouponUsage[]
 }
 
 // 19. CouponUsages
@@ -368,9 +403,9 @@ model CouponUsage {
   orderId  String   @db.Uuid
   usedAt   DateTime @default(now()) @db.Timestamp
 
-  coupon   Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
-  user     User     @relation(fields: [userId], references: [id])
-  order    Order    @relation(fields: [orderId], references: [id])
+  coupon Coupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id])
+  order  Order  @relation(fields: [orderId], references: [id])
 
   @@unique([couponId, orderId])
   @@unique([couponId, userId])
@@ -391,9 +426,9 @@ model Review {
   createdAt   DateTime  @default(now()) @db.Timestamp
   updatedAt   DateTime  @updatedAt @db.Timestamp
 
-  user        User      @relation(fields: [userId], references: [id])
-  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
-  orderItem   OrderItem @relation(fields: [orderItemId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id])
 
   @@unique([userId, orderItemId])
   @@index([productId, isHidden, createdAt])
@@ -436,7 +471,7 @@ model Notification {
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now()) @db.Timestamp
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([userId, isRead])
@@ -459,56 +494,55 @@ model UserDevice {
 // 25. Conversations
 model Conversation {
   id            String    @id @default(uuid()) @db.Uuid
-  customerId String @unique @db.Uuid
+  customerId    String    @unique @db.Uuid
   status        String    @default("OPEN") @db.VarChar(20)
   lastMessageAt DateTime? @db.Timestamp
   closedAt      DateTime? @db.Timestamp
   createdAt     DateTime  @default(now()) @db.Timestamp
   updatedAt     DateTime  @updatedAt @db.Timestamp
 
-  customer      User      @relation("CustomerConversations", fields: [customerId], references: [id], onDelete: Cascade)
-  messages      Message[]
-  participants  ConversationParticipant[]
-  
+  customer     User                      @relation("CustomerConversations", fields: [customerId], references: [id], onDelete: Cascade)
+  messages     Message[]
+  participants ConversationParticipant[]
+
   @@index([status])
   @@index([lastMessageAt])
 }
 
 // 26. Conversation Participants
 model ConversationParticipant {
-  id             String       @id @default(uuid()) @db.Uuid
-  conversationId String       @db.Uuid
-  userId         String       @db.Uuid
-  joinedAt       DateTime     @default(now()) @db.Timestamp
-  lastReadAt     DateTime?    @db.Timestamp
-  isActive       Boolean      @default(true)
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @db.Uuid
+  userId         String    @db.Uuid
+  joinedAt       DateTime  @default(now()) @db.Timestamp
+  lastReadAt     DateTime? @db.Timestamp
+  isActive       Boolean   @default(true)
 
-  conversation   Conversation @relation( fields: [conversationId], references: [id], onDelete: Cascade)
-  user           User         @relation( fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([conversationId, userId])
   @@index([conversationId])
   @@index([userId])
 }
 
-
 // 27. Messages
 model Message {
-  id             String       @id @default(uuid()) @db.Uuid
-  conversationId String       @db.Uuid
-  senderId       String       @db.Uuid
-  type           String       @default("TEXT") @db.VarChar(20)
-  content        String?      @db.Text
-  status         String       @default("SENT") @db.VarChar(20)
-  attachmentUrl  String?      @db.Text
-  attachmentName String?      @db.VarChar(255)
-  isDeleted      Boolean      @default(false)
-  deletedAt      DateTime?    @db.Timestamp
-  createdAt      DateTime     @default(now()) @db.Timestamp
-  updatedAt      DateTime     @updatedAt @db.Timestamp
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @db.Uuid
+  senderId       String    @db.Uuid
+  type           String    @default("TEXT") @db.VarChar(20)
+  content        String?   @db.Text
+  status         String    @default("SENT") @db.VarChar(20)
+  attachmentUrl  String?   @db.Text
+  attachmentName String?   @db.VarChar(255)
+  isDeleted      Boolean   @default(false)
+  deletedAt      DateTime? @db.Timestamp
+  createdAt      DateTime  @default(now()) @db.Timestamp
+  updatedAt      DateTime  @updatedAt @db.Timestamp
 
-  conversation   Conversation @relation( fields: [conversationId], references: [id], onDelete: Cascade)
-  sender         User         @relation( "SentMessages", fields: [senderId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id])
 
   @@index([conversationId, createdAt])
   @@index([senderId])
@@ -523,7 +557,7 @@ model LoyaltyTransaction {
   description String?  @db.Text
   createdAt   DateTime @default(now()) @db.Timestamp
 
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // 29. FlashSales
@@ -533,25 +567,25 @@ model FlashSale {
   startDate         DateTime           @db.Timestamp
   endDate           DateTime           @db.Timestamp
   isActive          Boolean            @default(true)
-  notificationSent Boolean @default(false)
-  createdAt        DateTime       @default(now()) @db.Timestamp
-  updatedAt        DateTime       @updatedAt @db.Timestamp
+  notificationSent  Boolean            @default(false)
+  createdAt         DateTime           @default(now()) @db.Timestamp
+  updatedAt         DateTime           @updatedAt @db.Timestamp
   flashSaleVariants FlashSaleVariant[]
 }
 
 // 30. FlashSaleVariants
 model FlashSaleVariant {
-  id               String         @id @default(uuid()) @db.Uuid
-  flashSaleId      String         @db.Uuid
-  productVariantId String         @db.Uuid
-  flashSalePrice   Decimal        @db.Decimal(18, 2)
+  id               String   @id @default(uuid()) @db.Uuid
+  flashSaleId      String   @db.Uuid
+  productVariantId String   @db.Uuid
+  flashSalePrice   Decimal  @db.Decimal(18, 2)
   flashSaleStock   Int
-  soldCount        Int            @default(0)
-  createdAt        DateTime       @default(now()) @db.Timestamp
-  updatedAt        DateTime       @updatedAt @db.Timestamp
+  soldCount        Int      @default(0)
+  createdAt        DateTime @default(now()) @db.Timestamp
+  updatedAt        DateTime @updatedAt @db.Timestamp
 
-  flashSale        FlashSale      @relation(fields: [flashSaleId], references: [id], onDelete: Cascade)
-  variant          ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  flashSale  FlashSale      @relation(fields: [flashSaleId], references: [id], onDelete: Cascade)
+  variant    ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
   orderItems OrderItem[]
 
   @@unique([flashSaleId, productVariantId])
@@ -569,28 +603,29 @@ model AuditLog {
   newValues  Json?
   createdAt  DateTime @default(now()) @db.Timestamp
 
-  user       User     @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
   @@index([userId, createdAt])
   @@index([createdAt])
 }
 
 // 32. ReturnRequest
 model ReturnRequest {
-  id           String   @id @default(uuid()) @db.Uuid
-  orderId      String   @db.Uuid
-  userId       String   @db.Uuid
-  status       String   @db.VarChar(30)
-  reason       String   @db.VarChar(100)
-  description  String?  @db.Text
-  rejectReason String?  @db.Text
-  refundAmount Decimal? @db.Decimal(18, 2)
-  requestedAt  DateTime @default(now()) @db.Timestamp
+  id           String    @id @default(uuid()) @db.Uuid
+  orderId      String    @db.Uuid
+  userId       String    @db.Uuid
+  status       String    @db.VarChar(30)
+  reason       String    @db.VarChar(100)
+  description  String?   @db.Text
+  rejectReason String?   @db.Text
+  refundAmount Decimal?  @db.Decimal(18, 2)
+  requestedAt  DateTime  @default(now()) @db.Timestamp
   approvedAt   DateTime? @db.Timestamp
   rejectedAt   DateTime? @db.Timestamp
   receivedAt   DateTime? @db.Timestamp
   completedAt  DateTime? @db.Timestamp
-  createdAt    DateTime @default(now()) @db.Timestamp
-  updatedAt    DateTime @updatedAt @db.Timestamp
+  createdAt    DateTime  @default(now()) @db.Timestamp
+  updatedAt    DateTime  @updatedAt @db.Timestamp
 
   order Order @relation(fields: [orderId], references: [id])
   user  User  @relation(fields: [userId], references: [id])
@@ -604,14 +639,14 @@ model ReturnRequest {
 
 // 33. ReturnRequestItem
 model ReturnRequestItem {
-  id              String   @id @default(uuid()) @db.Uuid
-  returnRequestId String   @db.Uuid
-  orderItemId     String   @db.Uuid
+  id              String @id @default(uuid()) @db.Uuid
+  returnRequestId String @db.Uuid
+  orderItemId     String @db.Uuid
   quantity        Int
 
-  returnRequest ReturnRequest @relation( fields: [returnRequestId], references: [id], onDelete: Cascade)
+  returnRequest ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
 
-  orderItem OrderItem @relation( fields: [orderItemId], references: [id] )
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id])
 
   @@index([returnRequestId])
   @@index([orderItemId])

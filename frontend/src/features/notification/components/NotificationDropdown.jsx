@@ -29,7 +29,7 @@ const NotificationDropdown = ({ onClose }) => {
   const handleViewAll = () => {
     onClose();
 
-    if (user?.role?.toUpperCase() === 'ADMIN') {
+    if (['ADMIN', 'STAFF'].includes(user?.role?.toUpperCase())) {
       navigate('/admin/notifications');
       return;
     }

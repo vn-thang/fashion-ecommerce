@@ -31,6 +31,7 @@ export const PaymentReturnPage = lazy(() => import('../features/payment/pages/cu
 export const AdminPaymentPage = lazy(() => import('../features/payment/pages/admin/AdminPaymentPage'));
 export const InventoryPage = lazy(() => import('../features/inventory/pages/admin/InventoryPage'));
 export const UserPage = lazy(() => import('../features/profile/pages/admin/UserPage'));
+export const RolePermissionPage = lazy(() => import('../features/rolePermission/pages/admin/RolePermissionPage'));
 export const DashBoardPage = lazy(() => import('../features/dashboard/pages/DashboardPage'));
 export const AuditLogPage = lazy(() => import('../features/auditLog/pages/admin/AuditLogPage'));
 export const NotificationPage = lazy(() => import('../features/notification/pages/customer/NotificationPage'));

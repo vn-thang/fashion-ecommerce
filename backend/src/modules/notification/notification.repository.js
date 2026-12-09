@@ -115,10 +115,42 @@ findAllUserIds: async () => {
   });
 },
 
-  findAdminUsers: async () => {
+  findUsersWithPermissions: async permissionCodes => {
+    const requiredPermissions = Array.isArray(permissionCodes)
+      ? permissionCodes
+      : [permissionCodes];
+    const roles = await prisma.role.findMany({
+      where: {
+        name: {
+          not: ROLES.CUSTOMER
+        },
+        AND: requiredPermissions.map(code => ({
+          permissions: {
+            some: {
+              permission: {
+                code
+              }
+            }
+          }
+        }))
+      },
+      select: {
+        name: true
+      }
+    });
+
+    const roleNames = [
+      ...new Set([
+        ROLES.ADMIN,
+        ...roles.map(role => role.name)
+      ])
+    ];
+
     return await prisma.user.findMany({
       where: {
-        role: ROLES.ADMIN,
+        role: {
+          in: roleNames
+        },
         isActive: true
       },
       select: {

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Package } from 'lucide-react';
+import { useAuth } from '../../auth/store/authContext';
 
 const ProductSkeleton = () =>
   [...Array(5)].map((_, index) => (
@@ -26,6 +27,8 @@ const TopProducts = ({
   loading
 }) => {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const canViewProducts = hasPermission('products.read');
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -61,7 +64,13 @@ const TopProducts = ({
               onClick={() =>
                 navigate(`/admin/products`)
               }
-              className="group flex w-full items-center gap-4 border-b border-gray-100 py-4 text-left transition last:border-none hover:bg-gray-50"
+              disabled={!canViewProducts}
+              title={
+                canViewProducts
+                  ? undefined
+                  : 'Bạn không có quyền xem sản phẩm'
+              }
+              className="group flex w-full items-center gap-4 border-b border-gray-100 py-4 text-left transition last:border-none hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-600">
                 {index + 1}

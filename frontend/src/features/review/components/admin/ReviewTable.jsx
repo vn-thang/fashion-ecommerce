@@ -7,7 +7,8 @@ const ReviewTable = ({
   totalPages = 1,
   onPageChange,
   onToggleHide,
-  onReply
+  onReply,
+  canUpdate = true
 }) => {
   const renderStars = (rating = 0) => (
     <div className="flex items-center gap-0.5">
@@ -146,6 +147,8 @@ const ReviewTable = ({
   size="sm"
   variant="outline"
   onClick={() => onReply(review)}
+  disabled={!canUpdate}
+  title={canUpdate ? undefined : 'Bạn không có quyền kiểm duyệt đánh giá'}
 >
   {review.reply ? '✏️ Sửa phản hồi' : '💬 Trả lời'}
 </Button>
@@ -154,6 +157,8 @@ const ReviewTable = ({
   size="sm"
   variant="outline"
   onClick={() => onToggleHide(review)}
+  disabled={!canUpdate}
+  title={canUpdate ? undefined : 'Bạn không có quyền kiểm duyệt đánh giá'}
 >
   {review.isHidden ? '👁️ Hiện lại' : '🙈 Ẩn đánh giá'}
 </Button>

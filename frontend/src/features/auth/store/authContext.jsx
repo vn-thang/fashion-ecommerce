@@ -72,6 +72,16 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('user');
   };
 
+  const hasPermission = permission => {
+    if (user?.permissions?.includes('*')) {
+      return true;
+    }
+    return Boolean(
+      permission &&
+      user?.permissions?.includes(permission)
+    );
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -79,6 +89,7 @@ export const AuthProvider = ({ children }) => {
         token,
         loginSuccess,
         logout,
+        hasPermission,
         isAuthLoading
       }}
     >

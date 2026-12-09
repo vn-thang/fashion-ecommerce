@@ -50,7 +50,7 @@ const returnedQuantity =
   });
 
   try {
-    await notificationService.notifyAdmins({
+    await notificationService.notifyOperationalUsers({
       title: NOTIFICATION_ADMIN.NEW_REVIEW_TITLE,
       content: NOTIFICATION_ADMIN.NEW_REVIEW_CONTENT(
         orderItem.variant.product.name

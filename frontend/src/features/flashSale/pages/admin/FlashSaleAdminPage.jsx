@@ -5,9 +5,14 @@ import FlashSaleTable from '../../components/admin/FlashSaleTable';
 import FlashSaleForm from '../../components/admin/FlashSaleForm';
 
 import { useFlashSaleAdmin } from '../../hooks/useFlashSaleAdmin';
+import { useAuth } from '../../../auth/store/authContext';
 
 const FlashSaleAdminPage = () => {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const canCreate = hasPermission('flash_sales.create');
+  const canUpdate = hasPermission('flash_sales.update');
+  const canDelete = hasPermission('flash_sales.delete');
   const {
     loading,
     flashSales,
@@ -42,6 +47,7 @@ const handleManageVariants = flashSale => {
           search={search}
           onSearch={handleSearch}
           onCreate={openCreate}
+          canCreate={canCreate}
         />
 
         <FlashSaleStats
@@ -61,6 +67,8 @@ const handleManageVariants = flashSale => {
           onDisable={handleDisable}
           onEdit={openEdit}
           onManageVariants={handleManageVariants}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
         />
         )}
       </div>
@@ -69,6 +77,8 @@ const handleManageVariants = flashSale => {
         isOpen={isFormOpen}
         onClose={closeForm}
         flashSale={editingFlashSale}
+        canCreate={canCreate}
+        canUpdate={canUpdate}
         onSuccess={() => refreshFlashSales(currentPage)}
       />
      

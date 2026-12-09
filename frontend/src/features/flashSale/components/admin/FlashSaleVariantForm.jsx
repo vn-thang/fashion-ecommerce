@@ -7,6 +7,7 @@ const FlashSaleVariantForm = ({
   onClose,
   flashSaleId,
   variant,
+  canEdit,
   onSuccess
 }) => {
   const {
@@ -44,6 +45,8 @@ const FlashSaleVariantForm = ({
             variant="primary"
             onClick={handleSubmit}
             isLoading={loading}
+            disabled={!canEdit}
+            title={!canEdit ? 'Bạn không có quyền cập nhật Flash Sale.' : undefined}
             className="bg-rose-600 hover:bg-rose-700 text-white"
           >
             {variant ? 'Cập nhật' : 'Thêm'}

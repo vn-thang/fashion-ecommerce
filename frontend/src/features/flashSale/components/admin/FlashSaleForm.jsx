@@ -7,6 +7,8 @@ const FlashSaleForm = ({
   isOpen,
   onClose,
   flashSale,
+  canCreate,
+  canUpdate,
   onSuccess
 }) => {
   const {
@@ -43,6 +45,12 @@ const FlashSaleForm = ({
             variant="primary"
             isLoading={loading}
             onClick={handleSubmit}
+            disabled={flashSale ? !canUpdate : !canCreate}
+            title={
+              flashSale
+                ? !canUpdate ? 'Bạn không có quyền cập nhật Flash Sale.' : undefined
+                : !canCreate ? 'Bạn không có quyền tạo Flash Sale.' : undefined
+            }
             className="bg-rose-600 hover:bg-rose-700 text-white"
           >
             {flashSale ? 'Cập nhật' : 'Tạo mới'}

@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { chatAdminApi } from '../api/chatAdminApi';
 import { useChatSocket } from './useChatSocket';
 import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../auth/store/authContext';
 
 const DEFAULT_PAGINATION = { currentPage: 1, totalPages: 1, totalItems: 0, limit: 10 };
 const TYPING_DELAY = 1500;
@@ -19,6 +20,8 @@ const sortConversationsByLatestMessage = conversations =>
   });
 
 export const useAdminChat = currentUserId => {
+  const { hasPermission } = useAuth();
+  const canUpdateChat = hasPermission('chat.update');
   const [searchParams, setSearchParams] = useSearchParams();
   const [conversations, setConversations] = useState([]);
   const [conversation, setConversation] = useState(null);
@@ -293,6 +296,7 @@ const handleNewMessage = useCallback(message => {
   if (
     isCurrentConversation &&
     !isMine &&
+    canUpdateChat &&
     markAsReadRef.current
   ) {
     markAsReadRef.current(
@@ -307,7 +311,7 @@ const handleNewMessage = useCallback(message => {
       }
     );
   }
-}, [currentUserId]);
+}, [currentUserId, canUpdateChat]);
 
   const {
     joinConversation,
@@ -422,6 +426,11 @@ useEffect(() => {
 
   const sendMessage = useCallback(content => {
     return new Promise(resolve => {
+      if (!canUpdateChat) {
+        resolve(false);
+        return;
+      }
+
       if (!conversation?.id || !content?.trim()) {
         resolve(false);
         return;
@@ -446,9 +455,10 @@ useEffect(() => {
         resolve(true);
       });
     });
-  }, [conversation, socketSendMessage, handleTypingStop]);
+  }, [canUpdateChat, conversation, socketSendMessage, handleTypingStop]);
 
   const sendAttachment = useCallback(async file => {
+    if (!canUpdateChat) return false;
     if (!conversation?.id || !file) return false;
 
     try {
@@ -487,10 +497,10 @@ useEffect(() => {
     } finally {
       setUploading(false);
     }
-  }, [conversation, socketSendMessage, handleTypingStop]);
+  }, [canUpdateChat, conversation, socketSendMessage, handleTypingStop]);
 
   const readConversation = useCallback(() => {
-    if (!conversation?.id) return;
+    if (!canUpdateChat || !conversation?.id) return;
 
     const conversationId = conversation.id;
 
@@ -520,7 +530,7 @@ useEffect(() => {
         prev?.id === conversationId ? { ...prev, unreadCount: 0 } : prev
       );
     });
-  }, [conversation, markAsRead]);
+  }, [canUpdateChat, conversation, markAsRead]);
 
   const handlePageChange = useCallback(page => {
     if (page < 1 || page > pagination.totalPages || page === filters.page) return;

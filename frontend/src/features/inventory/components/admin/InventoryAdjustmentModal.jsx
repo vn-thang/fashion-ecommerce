@@ -5,6 +5,7 @@ import Input from '../../../../shared/components/Input';
 import VariantSelector from './VariantSelector';
 
 const InventoryAdjustmentModal = ({
+  mode = 'adjustment',
   isOpen,
   onClose,
   form,
@@ -16,6 +17,7 @@ const InventoryAdjustmentModal = ({
   handleChange,
   onSubmit
 }) => {
+  const isExport = mode === 'export';
   const footer = (
     <>
       <Button
@@ -32,10 +34,14 @@ const InventoryAdjustmentModal = ({
         disabled={
           saving ||
           !form.productVariantId ||
-          !form.quantity
+          !form.quantity ||
+          !(form.note || '').trim() ||
+          (isExport &&
+            (!Number.isInteger(Number(form.quantity)) ||
+              Number(form.quantity) <= 0))
         }
       >
-        Điều chỉnh
+        {isExport ? 'Xuất kho' : 'Điều chỉnh'}
       </Button>
     </>
   );
@@ -44,7 +50,7 @@ const InventoryAdjustmentModal = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Điều chỉnh tồn kho"
+      title={isExport ? 'Xuất kho' : 'Điều chỉnh tồn kho'}
       footer={footer}
       size="lg"
     >
@@ -66,18 +72,21 @@ const InventoryAdjustmentModal = ({
         />
 
         <Input
-          label="Số lượng điều chỉnh"
+          label={isExport ? 'Số lượng xuất' : 'Số lượng điều chỉnh'}
           type="number"
           name="quantity"
           value={form.quantity}
           onChange={handleChange}
-          placeholder="-5 hoặc 10"
+          min={isExport ? 1 : undefined}
+          placeholder={isExport ? 'Nhập số lượng xuất' : '-5 hoặc 10'}
           required
         />
 
-        <p className="text-xs text-gray-500">
-          Giá trị dương (+) để tăng tồn kho, giá trị âm (-) để giảm tồn kho.
-        </p>
+        {!isExport && (
+          <p className="text-xs text-gray-500">
+            Giá trị dương (+) để tăng tồn kho, giá trị âm (-) để giảm tồn kho.
+          </p>
+        )}
 
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1">
@@ -89,7 +98,11 @@ const InventoryAdjustmentModal = ({
             rows={4}
             value={form.note}
             onChange={handleChange}
-            placeholder="Ví dụ: Kiểm kê kho, hàng lỗi..."
+            placeholder={
+              isExport
+                ? 'Ví dụ: Hàng lỗi, chuyển kho...'
+                : 'Ví dụ: Kiểm kê kho, hàng lỗi...'
+            }
             className="w-full rounded-lg border border-gray-300 px-4 py-3 text-xs outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
           />
         </div>

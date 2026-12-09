@@ -30,7 +30,8 @@ const AvailableVariantModal = ({
   onToggleSelectProduct,
   onToggleSelectAll,
   onUpdateSelected,
-  onSubmit
+  onSubmit,
+  canEdit
 }) => {
   return (
     <Modal
@@ -52,7 +53,14 @@ const AvailableVariantModal = ({
             variant="primary"
             onClick={onSubmit}
             isLoading={availableLoading}
-            disabled={!selectedVariants.length}
+            disabled={!canEdit || !selectedVariants.length}
+            title={
+              !canEdit
+                ? 'Bạn không có quyền cập nhật Flash Sale.'
+                : !selectedVariants.length
+                  ? 'Hãy chọn ít nhất một sản phẩm.'
+                  : undefined
+            }
             className="bg-rose-600 hover:bg-rose-700 text-white"
           >
             Thêm ({selectedVariants.length})
@@ -129,6 +137,7 @@ const AvailableVariantModal = ({
                     min="1"
                     value={bulkPrice}
                     onChange={e => setBulkPrice(e.target.value)}
+                    disabled={!canEdit}
                     placeholder="190000"
                     className="w-40 rounded-lg border border-gray-300 px-3 py-2"
                   />
@@ -144,6 +153,7 @@ const AvailableVariantModal = ({
                     min="1"
                     value={bulkStock}
                     onChange={e => setBulkStock(e.target.value)}
+                    disabled={!canEdit}
                     placeholder="30"
                     className="w-32 rounded-lg border border-gray-300 px-3 py-2"
                   />
@@ -152,6 +162,8 @@ const AvailableVariantModal = ({
                 <Button
                   variant="primary"
                   onClick={applyBulkValue}
+                  disabled={!canEdit}
+                  title={!canEdit ? 'Bạn không có quyền cập nhật Flash Sale.' : undefined}
                   className="bg-rose-600 hover:bg-rose-700 text-white"
                 >
                   Apply
@@ -171,6 +183,7 @@ const AvailableVariantModal = ({
         onToggleSelectProduct={onToggleSelectProduct}
         onToggleSelectAll={onToggleSelectAll}
         onUpdateSelected={onUpdateSelected}
+        canEdit={canEdit}
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={onPageChange}

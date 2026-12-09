@@ -197,7 +197,7 @@ handleReturn: async query => {
         }
       });
 
-      await notificationService.notifyAdmins({
+      await notificationService.notifyOperationalUsers({
         title:
           NOTIFICATION_CONSTANTS.ADMIN
             .PAYMENT_SUCCESS_TITLE,
@@ -231,7 +231,7 @@ handleReturn: async query => {
         }
       });
 
-      await notificationService.notifyAdmins({
+      await notificationService.notifyOperationalUsers({
         title:
           NOTIFICATION_CONSTANTS.ADMIN
             .PAYMENT_CANCELLED_TITLE,
@@ -263,7 +263,7 @@ handleReturn: async query => {
         }
       });
 
-      await notificationService.notifyAdmins({
+      await notificationService.notifyOperationalUsers({
         title:
           NOTIFICATION_CONSTANTS.ADMIN
             .PAYMENT_FAILED_TITLE,
@@ -402,7 +402,7 @@ handleIpn: async query => {
         }
       });
 
-      await notificationService.notifyAdmins({
+      await notificationService.notifyOperationalUsers({
         title:
           NOTIFICATION_CONSTANTS.ADMIN
             .PAYMENT_SUCCESS_TITLE,
@@ -436,7 +436,7 @@ handleIpn: async query => {
         }
       });
 
-      await notificationService.notifyAdmins({
+      await notificationService.notifyOperationalUsers({
         title:
           NOTIFICATION_CONSTANTS.ADMIN
             .PAYMENT_CANCELLED_TITLE,
@@ -468,7 +468,7 @@ handleIpn: async query => {
         }
       });
 
-      await notificationService.notifyAdmins({
+      await notificationService.notifyOperationalUsers({
         title:
           NOTIFICATION_CONSTANTS.ADMIN
             .PAYMENT_FAILED_TITLE,

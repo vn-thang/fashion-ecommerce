@@ -5,7 +5,11 @@ const dashboardController = {
   getDashboard: async (req, res) => {
     try {
       const data = await dashboardService.getDashboard(
-        req.query
+        req.query,
+        {
+          includeAdminMetrics:
+            req.user.role?.toLowerCase() === 'admin'
+        }
       );
 
       return res.status(200).json({

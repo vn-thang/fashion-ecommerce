@@ -37,12 +37,25 @@ function safeErrorCode_(message) {
 }
 
 function validateRequest_(request) {
-  const secret = PropertiesService.getScriptProperties()
+  const scriptProperties = PropertiesService.getScriptProperties();
+  const secret = scriptProperties
     .getProperty('EMAIL_APPS_SCRIPT_SECRET');
-  const frontendOrigin = PropertiesService.getScriptProperties()
-    .getProperty('FRONTEND_ORIGIN');
+  const frontendOriginsValue =
+    scriptProperties.getProperty('FRONTEND_ORIGINS') ||
+    scriptProperties.getProperty('FRONTEND_ORIGIN');
+  const frontendOrigins = frontendOriginsValue
+    ? frontendOriginsValue
+      .split(',')
+      .map(origin => origin.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+    : [];
 
-  if (!secret || secret.length < 32 || !frontendOrigin) {
+  if (
+    !secret ||
+    secret.length < 32 ||
+    frontendOrigins.length === 0 ||
+    frontendOrigins.some(origin => !isValidFrontendOrigin_(origin))
+  ) {
     throw new Error('Required script properties are missing.');
   }
 
@@ -67,12 +80,17 @@ function validateRequest_(request) {
   const actionPath = request.type === 'email_verification'
     ? '/verify-email?token='
     : '/reset-password?token=';
-  const allowedActionPrefix = frontendOrigin.replace(/\/$/, '') + actionPath;
+  const hasAllowedActionUrl = frontendOrigins.some(origin => {
+    const allowedActionPrefix = origin + actionPath;
+    return (
+      request.actionUrl.startsWith(allowedActionPrefix) &&
+      /^[a-f0-9]{64}$/.test(
+        request.actionUrl.slice(allowedActionPrefix.length)
+      )
+    );
+  });
 
-  if (
-    !request.actionUrl.startsWith(allowedActionPrefix) ||
-    !/^[a-f0-9]{64}$/.test(request.actionUrl.slice(allowedActionPrefix.length))
-  ) {
+  if (!hasAllowedActionUrl) {
     throw new Error('Action URL is not allowed.');
   }
 
@@ -122,6 +140,13 @@ function validateRequest_(request) {
   }
 
   cache.put(nonceKey, '1', 600);
+}
+
+function isValidFrontendOrigin_(origin) {
+  return (
+    /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin) ||
+    /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin)
+  );
 }
 
 function sendMessage_(request) {

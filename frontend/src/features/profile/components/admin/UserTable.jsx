@@ -2,8 +2,10 @@ import Button from '../../../../shared/components/Button';
 
 const UserTable = ({
   users,
+  currentUserId,
   onView,
   onToggleStatus,
+  onChangeRole,
   currentPage,
   totalPages,
   onPageChange
@@ -14,7 +16,7 @@ const UserTable = ({
         <table className="w-full text-xs">
           <thead className="bg-slate-50 border-b">
             <tr className="text-left">
-              <th className="px-5 py-4">Khách hàng</th>
+              <th className="px-5 py-4">Người dùng</th>
               <th className="px-5 py-4">Vai trò</th>
               <th className="px-5 py-4">Điểm</th>
               <th className="px-5 py-4">Đơn hàng</th>
@@ -30,7 +32,7 @@ const UserTable = ({
                   colSpan={6}
                   className="text-center py-10 text-gray-500"
                 >
-                  Không có khách hàng.
+                  Không có người dùng.
                 </td>
               </tr>
             )}
@@ -99,6 +101,15 @@ const UserTable = ({
                       onClick={() => onView(user.id)}
                     >
                       Chi tiết
+                    </Button>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={user.id === currentUserId}
+                      onClick={() => onChangeRole(user)}
+                    >
+                      Đổi vai trò
                     </Button>
 
                     <Button

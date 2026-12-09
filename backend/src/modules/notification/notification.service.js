@@ -8,6 +8,16 @@ const { getPagination, getPaginationMetadata } = require('../../utils/pagination
 const fcmService = require('./fcm.service');
 
 const DEFAULT_LIMIT = 10;
+const OPERATIONAL_PERMISSIONS = {
+  [TYPE.ADMIN_NEW_ORDER]: ['orders.read', 'orders.update'],
+  [TYPE.ADMIN_ORDER_CANCELLED]: ['orders.read', 'orders.update'],
+  [TYPE.ADMIN_PAYMENT_SUCCESS]: ['payments.read'],
+  [TYPE.ADMIN_PAYMENT_CANCELLED]: ['payments.read'],
+  [TYPE.ADMIN_PAYMENT_FAILED]: ['payments.read'],
+  [TYPE.ADMIN_NEW_REVIEW]: ['reviews.read', 'reviews.update'],
+  [TYPE.ADMIN_RETURN_REQUESTED]: ['returns.read', 'returns.update'],
+  [TYPE.ADMIN_LOW_STOCK]: ['inventory.read', 'inventory.import']
+};
 
 const notificationService = {
   notifyLowStockVariant: async variant => {
@@ -15,7 +25,7 @@ const notificationService = {
       throw new Error('Thông tin biến thể sắp hết hàng không hợp lệ.');
     }
 
-    await notificationService.notifyAdmins({
+    await notificationService.notifyOperationalUsers({
       title: ADMIN.LOW_STOCK_TITLE,
       content: ADMIN.LOW_STOCK_CONTENT(variant),
       type: TYPE.ADMIN_LOW_STOCK,
@@ -197,7 +207,7 @@ const notificationService = {
   );
 },
 
-  notifyAdmins: async ({
+  notifyOperationalUsers: async ({
   title,
   content,
   type,
@@ -211,13 +221,22 @@ const notificationService = {
     throw new Error(MESSAGES.CONTENT_REQUIRED);
   }
 
-  const admins =
-    await notificationRepository.findAdminUsers();
+  const permission = OPERATIONAL_PERMISSIONS[type];
+  if (!permission) {
+    throw new Error(
+      `Không tìm thấy quyền xử lý cho loại thông báo ${type}.`
+    );
+  }
 
-  await Promise.allSettled(
-    admins.map(admin =>
+  const users =
+    await notificationRepository.findUsersWithPermissions(
+      permission
+    );
+
+  const results = await Promise.allSettled(
+    users.map(user =>
       notificationService.createNotification({
-        userId: admin.id,
+        userId: user.id,
         title,
         content,
         type,
@@ -225,6 +244,16 @@ const notificationService = {
       })
     )
   );
+
+  const failures = results.filter(
+    result => result.status === 'rejected'
+  );
+  if (failures.length > 0) {
+    console.error(
+      `[NOTIFICATION] Failed to notify ${failures.length} operational user(s) for ${type}.`,
+      failures.map(result => result.reason)
+    );
+  }
 },
 };
 

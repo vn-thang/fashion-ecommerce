@@ -8,7 +8,8 @@ const CategoryTable = ({
   onPageChange,
   onEdit,
   onDeactivate,
-  onActivate
+  onActivate,
+  canUpdate
 }) => {
   const buildTree = (parentId = null, level = 0) => {
     return categories
@@ -165,6 +166,8 @@ return (
                       size="sm"
                       variant="outline"
                       onClick={() => onEdit(category)}
+                      disabled={!canUpdate}
+                      title={!canUpdate ? 'Bạn không có quyền cập nhật danh mục.' : undefined}
                     >
                       ✏️ Sửa
                     </Button>
@@ -175,6 +178,8 @@ return (
                         variant="ghost"
                         className="text-rose-600 hover:bg-rose-50"
                         onClick={() => onDeactivate(category.id)}
+                        disabled={!canUpdate}
+                        title={!canUpdate ? 'Bạn không có quyền cập nhật danh mục.' : undefined}
                       >
                         Ẩn
                       </Button>
@@ -184,6 +189,8 @@ return (
                         variant="ghost"
                         className="text-emerald-600 hover:bg-emerald-50 opacity-100"
                         onClick={() => onActivate(category.id)}
+                        disabled={!canUpdate}
+                        title={!canUpdate ? 'Bạn không có quyền cập nhật danh mục.' : undefined}
                       >
                         Hiện lại
                       </Button>

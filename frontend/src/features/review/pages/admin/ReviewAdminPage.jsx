@@ -3,8 +3,11 @@ import ReviewTable from '../../components/admin/ReviewTable';
 import ReviewReplyModal from '../../components/admin/ReviewReplyModal';
 import ReviewStatusModal from '../../components/admin/ReviewStatusModal';
 import { useReviewAdmin } from '../../hooks/useReviewAdmin';
+import { useAuth } from '../../../auth/store/authContext';
 
 const ReviewAdminPage = () => {
+  const { hasPermission } = useAuth();
+  const canUpdateReviews = hasPermission('reviews.update');
   const {
     reviews,
     loading,
@@ -55,6 +58,7 @@ const ReviewAdminPage = () => {
             onPageChange={handlePageChange}
             onToggleHide={openStatusModal}
             onReply={openReplyModal}
+            canUpdate={canUpdateReviews}
           />
         )}
       </div>
@@ -67,6 +71,7 @@ const ReviewAdminPage = () => {
         onClose={closeReplyModal}
         onSubmit={handleReplySubmit}
         isSubmitting={isSubmitting}
+        canUpdate={canUpdateReviews}
       />
 
        <ReviewStatusModal
@@ -75,6 +80,7 @@ const ReviewAdminPage = () => {
         onClose={closeStatusModal}
         onConfirm={handleConfirmStatusChange}
         isLoading={isStatusLoading}
+        canUpdate={canUpdateReviews}
       />
     </div>
   );

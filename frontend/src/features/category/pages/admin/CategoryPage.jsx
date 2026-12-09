@@ -7,8 +7,12 @@ import CategoryTable from '../../components/admin/CategoryTable';
 import CategoryForm from '../../components/admin/CategoryForm';
 
 import { useCategory } from '../../hooks/useCategory';
+import { useAuth } from '../../../auth/store/authContext';
 
 const CategoryPage = () => {
+  const { hasPermission } = useAuth();
+  const canCreate = hasPermission('categories.create');
+  const canUpdate = hasPermission('categories.update');
   const {
     loading,
 
@@ -42,6 +46,7 @@ const CategoryPage = () => {
 
       <CategoryHeader
     onAdd={openCreateModal}
+    canCreate={canCreate}
     search={search}
     onSearch={handleSearchInput}
     onSearchClick={handleSearch}
@@ -59,6 +64,7 @@ const CategoryPage = () => {
   onEdit={openEditModal}
   onDeactivate={handleDeactivate}
   onActivate={handleActivate}
+  canUpdate={canUpdate}
 />
 
       </div>
@@ -81,6 +87,12 @@ const CategoryPage = () => {
             </Button>
 
             <Button
+              disabled={editing ? !canUpdate : !canCreate}
+              title={
+                editing
+                  ? !canUpdate ? 'Bạn không có quyền cập nhật danh mục.' : undefined
+                  : !canCreate ? 'Bạn không có quyền tạo danh mục.' : undefined
+              }
               onClick={
                 editing
                   ? handleUpdate

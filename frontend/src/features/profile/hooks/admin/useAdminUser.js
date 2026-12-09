@@ -126,6 +126,28 @@ export const useAdminUser = () => {
     }
   };
 
+  const updateUserRole = async (userId, role) => {
+    try {
+      await adminUserApi.updateRole(userId, role);
+
+      toast.success('Cập nhật vai trò thành công!');
+      await loadUsers(currentPage, filters);
+
+      if (selectedUser?.id === userId) {
+        await loadUserDetail(userId);
+      }
+
+      return true;
+    } catch (err) {
+      console.error(err);
+      toast.error(
+        err.response?.data?.message ||
+        'Cập nhật vai trò thất bại!'
+      );
+      return false;
+    }
+  };
+
   return {
     users,
     selectedUser,
@@ -142,6 +164,7 @@ export const useAdminUser = () => {
 
     loadUsers,
     loadUserDetail,
-    updateUserStatus
+    updateUserStatus,
+    updateUserRole
   };
 };

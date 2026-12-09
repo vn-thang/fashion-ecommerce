@@ -1,6 +1,8 @@
 const userService = require('../user.service');
 const { MESSAGES } = require('../user.constants');
 const { sendSuccess, sendError } = require('../../../utils/response');
+const auditLogService =
+  require('../../auditLog/auditLog.service');
 
 const adminUserController = {
   getAllUsers: async (req, res) => {
@@ -52,7 +54,43 @@ const adminUserController = {
     } catch (err) {
       return sendError(res, 400, err.message);
     }
-  }
+  },
+
+    updateUserRole: async (req, res) => {
+      try {
+        if (req.user.userId === req.params.userId) {
+          return sendError(
+            res,
+            400,
+            'Bạn không thể thay đổi role của chính mình.'
+          );
+        }
+
+        const result =
+          await userService.updateUserRole(
+            req.params.userId,
+            req.body.role
+          );
+
+        await auditLogService.createAuditLog({
+          userId: req.user.userId,
+          action: 'UPDATE_USER_ROLE',
+          entityName: 'User',
+          entityId: req.params.userId,
+          oldValues: { role: result.oldRole },
+          newValues: { role: result.role }
+        });
+
+        return sendSuccess(
+          res,
+          200,
+          'Cập nhật role người dùng thành công!',
+          result
+        );
+      } catch (err) {
+        return sendError(res, 400, err.message);
+      }
+    }
 };
 
 module.exports = adminUserController;

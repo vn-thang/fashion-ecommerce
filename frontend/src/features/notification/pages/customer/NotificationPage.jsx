@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import Button from '../../../../shared/components/Button';
 import Pagination from '../../../../shared/components/Pagination';
 import NotificationList from '../../components/NotificationList';
@@ -7,9 +7,11 @@ import NotificationDetailModal from '../../components/NotificationDetailModal';
 import { useNotification } from '../../hooks/useNotification';
 import CustomerPageHeader from '../../../../shared/components/CustomerPageHeader';
 import { getNotificationDestination } from '../../utils/notificationNavigation';
+import { useAuth } from '../../../auth/store/authContext';
 
 const NotificationPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const {
     loading,
     notifications,
@@ -19,11 +21,14 @@ const NotificationPage = () => {
     markAllAsRead,
     handlePageChange
   } = useNotification();
-
   const [
     selectedNotification,
     setSelectedNotification
   ] = useState(null);
+
+  if (['ADMIN', 'STAFF'].includes(user?.role?.toUpperCase())) {
+    return <Navigate to="/admin/notifications" replace />;
+  }
 
   const handleOpenNotification =
     notification => {
@@ -39,7 +44,7 @@ const NotificationPage = () => {
   const handleNavigateToDestination = () => {
     const destination = getNotificationDestination(
       selectedNotification,
-      'CUSTOMER'
+      user?.role
     );
 
     if (!destination) {
@@ -115,7 +120,7 @@ const NotificationPage = () => {
         onNavigate={
           getNotificationDestination(
             selectedNotification,
-            'CUSTOMER'
+            user?.role
           )
             ? handleNavigateToDestination
             : null

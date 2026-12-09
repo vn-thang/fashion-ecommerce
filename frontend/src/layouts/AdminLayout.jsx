@@ -62,9 +62,13 @@ const AdminLayout = () => {
 
   const displayName =
     user?.fullName || user?.username || 'Admin';
+  const roleLabel = {
+    admin: 'Quản trị viên',
+    staff: 'Nhân viên'
+  }[user?.role?.toLowerCase()] || 'Người dùng';
 
   return (
-    <div className="flex min-h-screen bg-[#f8fafc] font-sans text-gray-900">
+    <div className="admin-shell flex min-h-screen bg-[#f8fafc] font-sans text-gray-900">
       <AdminSidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -85,7 +89,7 @@ const AdminLayout = () => {
 
             <div className="min-w-0">
               <h1 className="truncate text-base font-bold text-gray-800 xs:text-lg">
-                Admin Dashboard
+                Khu vực quản trị
               </h1>
 
               <p className="truncate text-xs text-gray-500">
@@ -135,7 +139,7 @@ const AdminLayout = () => {
                   </p>
 
                   <p className="text-[11px] text-gray-500">
-                    Quản trị viên
+                    {roleLabel}
                   </p>
                 </div>
 

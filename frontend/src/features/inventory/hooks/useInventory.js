@@ -15,12 +15,14 @@ export const useInventory = () => {
   const [selectedTransaction, setSelectedTransaction] = useState(null);
 
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const [isAdjustmentOpen, setIsAdjustmentOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   const [variantKeyword, setVariantKeyword] = useState('');
   const operationKeysRef = useRef({
     import: null,
+    export: null,
     adjustment: null
   });
 
@@ -86,7 +88,7 @@ const fetchTransactions = async (customFilters = filters) => {
   }, []);
 
 useEffect(() => {
-  if (!isImportOpen && !isAdjustmentOpen) return;
+  if (!isImportOpen && !isExportOpen && !isAdjustmentOpen) return;
 
   const keyword = variantKeyword.trim();
 
@@ -105,12 +107,14 @@ useEffect(() => {
   variantKeyword,
   form.productVariantId,
   isImportOpen,
+  isExportOpen,
   isAdjustmentOpen
 ]);
 
   const handleChange = e => {
     const { name, value } = e.target;
     operationKeysRef.current.import = null;
+    operationKeysRef.current.export = null;
     operationKeysRef.current.adjustment = null;
 
     setForm(prev => ({
@@ -150,6 +154,7 @@ useEffect(() => {
 
   const resetForm = () => {
     operationKeysRef.current.import = null;
+    operationKeysRef.current.export = null;
     operationKeysRef.current.adjustment = null;
 
     setForm({
@@ -172,6 +177,11 @@ useEffect(() => {
     setIsAdjustmentOpen(true);
   };
 
+  const openExport = () => {
+    resetForm();
+    setIsExportOpen(true);
+  };
+
   const closeImport = () => {
     resetForm();
     setIsImportOpen(false);
@@ -180,6 +190,11 @@ useEffect(() => {
   const closeAdjustment = () => {
     resetForm();
     setIsAdjustmentOpen(false);
+  };
+
+  const closeExport = () => {
+    resetForm();
+    setIsExportOpen(false);
   };
 
   const importStock = async () => {
@@ -248,6 +263,39 @@ useEffect(() => {
     }
   };
 
+  const exportStock = async () => {
+    setSaving(true);
+
+    try {
+      if (!operationKeysRef.current.export) {
+        operationKeysRef.current.export =
+          window.crypto.randomUUID();
+      }
+
+      await inventoryApi.exportStock({
+        ...form,
+        quantity: Number(form.quantity),
+        idempotencyKey: operationKeysRef.current.export
+      });
+
+      operationKeysRef.current.export = null;
+      toast.success('Xuất kho thành công.');
+
+      closeExport();
+
+      fetchTransactions(filters);
+    } catch (error) {
+      console.error(error);
+
+      toast.error(
+        error.response?.data?.message ||
+          'Không thể xuất kho.'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return {
     loading,
     saving,
@@ -264,6 +312,7 @@ useEffect(() => {
     selectedTransaction,
 
     isImportOpen,
+    isExportOpen,
     isAdjustmentOpen,
     isDetailOpen,
 
@@ -280,12 +329,15 @@ useEffect(() => {
     changePage,
 
     importStock,
+    exportStock,
     adjustStock,
 
     openImport,
+    openExport,
     openAdjustment,
 
     closeImport,
+    closeExport,
     closeAdjustment
   };
 };

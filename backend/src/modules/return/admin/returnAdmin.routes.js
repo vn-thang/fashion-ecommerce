@@ -13,29 +13,34 @@ const authMiddleware =
 
 const roleMiddleware =
   require('../../../middlewares/role.middleware');
+const authorizePermission =
+  roleMiddleware.authorizePermission;
 
 router.use(authMiddleware);
-router.use(roleMiddleware('ADMIN'));
 
 router.get(
   '/',
+  authorizePermission('returns.read'),
   returnAdminController.getAll
 );
 
 router.get(
   '/:id',
+  authorizePermission('returns.read'),
   returnValidation.validateId,
   returnAdminController.getById
 );
 
 router.patch(
   '/:id/approve',
+  authorizePermission('returns.update'),
   returnValidation.validateId,
   returnAdminController.approve
 );
 
 router.patch(
   '/:id/reject',
+  authorizePermission('returns.update'),
   returnValidation.validateId,
   returnValidation.validateReject,
   returnAdminController.reject
@@ -43,12 +48,14 @@ router.patch(
 
 router.patch(
   '/:id/received',
+  authorizePermission('returns.update'),
   returnValidation.validateId,
   returnAdminController.received
 );
 
 router.patch(
   '/:id/complete',
+  authorizePermission('returns.update'),
   returnValidation.validateId,
   returnAdminController.complete
 );

@@ -7,6 +7,8 @@ const authenticate =
 
 const checkRole =
   require('../../../middlewares/role.middleware');
+const authorizePermission =
+  checkRole.authorizePermission;
 
 const paymentValidation =
   require('../payment.validation');
@@ -17,14 +19,14 @@ const paymentAdminController =
 router.get(
   '/',
   authenticate,
-  checkRole('ADMIN'),
+  authorizePermission('payments.read'),
   paymentAdminController.getPayments
 );
 
 router.get(
   '/:id',
   authenticate,
-  checkRole('ADMIN'),
+  authorizePermission('payments.read'),
   paymentValidation.validatePaymentId,
   paymentAdminController.getPaymentDetail
 );

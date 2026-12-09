@@ -16,6 +16,7 @@ const CancelOrderModal = ({
   onConfirm,
   order,
   loading = false,
+  canCancel = true,
 }) => {
   const [selectedReason, setSelectedReason] = useState('');
   const [otherReason, setOtherReason] = useState('');
@@ -67,10 +68,13 @@ const CancelOrderModal = ({
             isLoading={loading}
             onClick={handleSubmit}
             disabled={
+              !canCancel ||
+              loading ||
               !selectedReason ||
               (selectedReason === 'Khác' &&
                 !otherReason.trim())
             }
+            title={canCancel ? undefined : 'Bạn không có quyền hủy đơn hàng'}
           >
             Xác nhận hủy
           </Button>

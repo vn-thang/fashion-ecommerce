@@ -6,9 +6,11 @@ import FlashSaleVariantForm from '../../components/admin/FlashSaleVariantForm';
 import AvailableVariantModal from '../../components/admin/AvailableVariantModal';
 
 import { useFlashSaleVariantAdmin } from '../../hooks/useFlashSaleVariantAdmin';
+import { useAuth } from '../../../auth/store/authContext';
 
 const FlashSaleVariantPage = () => {
   const { flashSaleId } = useParams();
+  const { hasPermission } = useAuth();
 
   const {
     loading,
@@ -74,6 +76,8 @@ const FlashSaleVariantPage = () => {
 
     refresh
   } = useFlashSaleVariantAdmin(flashSaleId);
+  const canUpdate = hasPermission('flash_sales.update') && isEditable;
+  const canDelete = hasPermission('flash_sales.delete') && isEditable;
 
   return (
     <>
@@ -83,7 +87,7 @@ const FlashSaleVariantPage = () => {
           search={search}
           onSearch={handleSearch}
           onAdd={openAddModal}
-           canEdit={isEditable}
+          canEdit={canUpdate}
         />
 
         {loading && variants.length === 0 ? (
@@ -97,8 +101,9 @@ const FlashSaleVariantPage = () => {
             totalPages={totalPages}
             onPageChange={handlePageChange}
             onEdit={openEditModal}
-            onRemove={handleRemove}
-             canEdit={isEditable}
+            onDelete={handleRemove}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
           />
         )}
       </div>
@@ -132,15 +137,15 @@ const FlashSaleVariantPage = () => {
         onToggleSelectAll={toggleSelectAll}
         onUpdateSelected={updateSelectedVariant}
         onSubmit={handleAddVariants}
-         canEdit={isEditable}
+        canEdit={canUpdate}
       />
 
       <FlashSaleVariantForm
         isOpen={isEditModalOpen}
         onClose={closeEditModal}
         variant={editingVariant}
+        canEdit={canUpdate}
         onSuccess={refresh}
-         canEdit={isEditable}
       />
     </>
   );

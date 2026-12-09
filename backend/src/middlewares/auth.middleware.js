@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
+const authRepository = require('../modules/auth/auth.repository');
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -17,9 +18,13 @@ const authenticate = (req, res, next) => {
       process.env.JWT_ACCESS_SECRET
     );
 
+    const permissions =
+      await authRepository.findPermissionsByRole(decoded.role);
+
     req.user = {
       userId: decoded.userId,
-        role: decoded.role
+      role: decoded.role,
+      permissions
     };
 
     next();

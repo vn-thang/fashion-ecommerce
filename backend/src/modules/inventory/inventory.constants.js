@@ -12,6 +12,8 @@ const INVENTORY_MESSAGES = {
 
   IMPORT_SUCCESS:
     'Nhập kho thành công.',
+  EXPORT_SUCCESS:
+    'Xuất kho thành công.',
   ADJUST_SUCCESS:
     'Điều chỉnh tồn kho thành công.',
 
@@ -30,7 +32,7 @@ const INVENTORY_MESSAGES = {
     'Mã yêu cầu đã được sử dụng cho một thao tác kho khác.',
 
   STOCK_NOT_ENOUGH:
-    'Số lượng tồn kho không đủ để điều chỉnh.'
+    'Số lượng tồn kho không đủ để thực hiện giao dịch.'
 };
 
 module.exports = {

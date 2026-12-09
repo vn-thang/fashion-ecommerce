@@ -9,7 +9,9 @@ const FlashSaleTable = ({
   onPageChange,
   onDisable,
   onEdit,
-  onManageVariants
+  onManageVariants,
+  canUpdate,
+  canDelete
 }) => {
 
   if (!flashSales.length) {
@@ -94,14 +96,18 @@ const FlashSaleTable = ({
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => onEdit(item)}>
+                      onClick={() => onEdit(item)}
+                      disabled={!canUpdate}
+                      title={!canUpdate ? 'Bạn không có quyền cập nhật Flash Sale.' : undefined}>
                       Sửa
                     </Button>
                     {item.status !== 'Đã tắt' && (
                       <Button
                         variant="danger"
                         size="sm"
-                        onClick={() => onDisable(item.id)}>
+                        onClick={() => onDisable(item.id)}
+                        disabled={!canDelete}
+                        title={!canDelete ? 'Bạn không có quyền xóa Flash Sale.' : undefined}>
                         Tắt
                       </Button>
                     )}

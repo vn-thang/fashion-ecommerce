@@ -6,6 +6,7 @@ module.exports = {
   },
   ROLES: {
     ADMIN: 'Admin',
+    STAFF: 'Staff',
     CUSTOMER: 'Customer'
   },
   MESSAGES: {

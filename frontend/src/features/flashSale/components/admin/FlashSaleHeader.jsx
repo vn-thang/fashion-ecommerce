@@ -4,7 +4,8 @@ const FlashSaleHeader = ({
   totalCount,
   search,
   onSearch,
-  onCreate
+  onCreate,
+  canCreate
 }) => {
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
@@ -24,6 +25,8 @@ const FlashSaleHeader = ({
         <Button
           variant="primary"
           onClick={onCreate}
+          disabled={!canCreate}
+          title={!canCreate ? 'Bạn không có quyền tạo Flash Sale.' : undefined}
           className="bg-rose-600 hover:bg-rose-700 text-white"
         >
           + Tạo Flash Sale

@@ -2,6 +2,7 @@ import Button from '../../../../shared/components/Button';
 
 const BrandHeader = ({
   onAdd,
+  canCreate,
   search,
   onSearch,
   onSearchClick
@@ -24,6 +25,8 @@ const BrandHeader = ({
         <Button
           variant="primary"
           onClick={onAdd}
+          disabled={!canCreate}
+          title={!canCreate ? 'Bạn không có quyền tạo thương hiệu.' : undefined}
         >
           <svg
             className="h-5 w-5"

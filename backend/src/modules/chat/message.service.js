@@ -28,7 +28,8 @@ sendMessage: async ({
   }
 
   const normalizedRole = role?.toUpperCase();
-  const isAdmin = normalizedRole === 'ADMIN';
+  const isAdmin =
+    ['ADMIN', 'STAFF'].includes(normalizedRole);
   const isCustomer = conversation.customerId === senderId;
 
   const participant =
@@ -220,8 +221,10 @@ markAsDelivered: async ({
     }
 
     const normalizedRole = role?.toUpperCase();
+    const isInternalStaff =
+      ['ADMIN', 'STAFF'].includes(normalizedRole);
 
-    if (normalizedRole !== 'ADMIN') {
+    if (!isInternalStaff) {
       const isCustomer = conversation.customerId === userId;
 
       const participant =
@@ -276,8 +279,10 @@ markAsDelivered: async ({
     }
 
     const normalizedRole = role?.toUpperCase();
+    const isInternalStaff =
+      ['ADMIN', 'STAFF'].includes(normalizedRole);
 
-    if (normalizedRole !== 'ADMIN') {
+    if (!isInternalStaff) {
       const isCustomer = conversation.customerId === userId;
 
       if (!isCustomer) {
@@ -327,9 +332,11 @@ markAsDelivered: async ({
     }
 
     const normalizedRole = role?.toUpperCase();
+    const isInternalStaff =
+      ['ADMIN', 'STAFF'].includes(normalizedRole);
 
     if (
-      normalizedRole !== 'ADMIN' &&
+      !isInternalStaff &&
       message.senderId !== userId
     ) {
       throw new Error(MESSAGES.NOT_CONVERSATION_PARTICIPANT);

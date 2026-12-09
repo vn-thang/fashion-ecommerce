@@ -3,8 +3,11 @@ import ReturnTable from '../../components/admin/ReturnTable';
 import ReturnDetailModal from '../../components/admin/ReturnDetailModal';
 
 import { useReturnAdmin } from '../../hooks/useReturnAdmin';
+import { useAuth } from '../../../auth/store/authContext';
 
 const ReturnManagementPage = () => {
+  const { hasPermission } = useAuth();
+  const canUpdateReturns = hasPermission('returns.update');
   const {
     loading,
     actionLoading,
@@ -59,6 +62,7 @@ const ReturnManagementPage = () => {
         onReject={rejectReturn}
         onReceived={markReceived}
         onComplete={completeReturn}
+        canUpdate={canUpdateReturns}
       />
     </>
   );

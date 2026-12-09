@@ -10,6 +10,7 @@ const AvailableVariantTable = ({
   onToggleSelectProduct,
   onToggleSelectAll,
   onUpdateSelected,
+  canEdit,
   currentPage,
   totalPages,
   onPageChange
@@ -52,6 +53,7 @@ const AvailableVariantTable = ({
       type="checkbox"
       checked={isAllSelected}
       onChange={() => onToggleSelectAll(products)}
+      disabled={!canEdit}
       className="h-4 w-4 cursor-pointer"
     />
 
@@ -71,6 +73,7 @@ const AvailableVariantTable = ({
                 type="checkbox"
                 checked={isProductSelected(product)}
                 onChange={() => onToggleSelectProduct(product)}
+                disabled={!canEdit}
                 className="mr-4 h-4 w-4 cursor-pointer"
                 onClick={e => e.stopPropagation()}
               />
@@ -162,6 +165,7 @@ const AvailableVariantTable = ({
                                 type="checkbox"
                                 checked={!!selected}
                                 onChange={() => onToggleSelect(variant)}
+                                disabled={!canEdit}
                                 className="h-4 w-4 cursor-pointer"
                               />
                               </td>
@@ -194,7 +198,7 @@ const AvailableVariantTable = ({
                                   type="number"
                                   min="1"
                                   max={variant.price}
-                                  disabled={!selected}
+                                  disabled={!canEdit || !selected}
                                   value={
                                     selected?.flashSalePrice || ''
                                   }
@@ -214,7 +218,7 @@ const AvailableVariantTable = ({
                                   type="number"
                                   min="1"
                                   max={variant.stockQuantity}
-                                  disabled={!selected}
+                                  disabled={!canEdit || !selected}
                                   value={
                                     selected?.flashSaleStock || ''
                                   }

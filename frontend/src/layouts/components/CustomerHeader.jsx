@@ -8,9 +8,22 @@ import SearchBox from '../../features/search/components/SearchBox';
 import NotificationBell from '../../features/notification/components/NotificationBell';
 import { useSocket } from '../../features/chat/context/SocketContext';
 
+const STAFF_ADMIN_ENTRY_ROUTES = [
+  { permission: 'dashboard.read', path: '/admin/dashboard' },
+  { permission: 'chat.read', path: '/admin/chat' },
+  { permission: 'categories.read', path: '/admin/categories' },
+  { permission: 'brands.read', path: '/admin/brands' },
+  { permission: 'products.read', path: '/admin/products' },
+  { permission: 'flash_sales.read', path: '/admin/flashSales' },
+  { permission: 'orders.read', path: '/admin/sales/orders' },
+  { permission: 'payments.read', path: '/admin/sales/payments' },
+  { permission: 'returns.read', path: '/admin/sales/returns' },
+  { permission: 'reviews.read', path: '/admin/reviews' }
+];
+
 const CustomerHeader = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, hasPermission } = useAuth();
   const { cart } = useCart();
   const { disconnectSocket } = useSocket();
   
@@ -70,6 +83,16 @@ const CustomerHeader = () => {
     logout();
     navigate('/login');
   };
+
+  const role = user?.role?.toLowerCase();
+  const adminEntryPath = role === 'admin'
+    ? '/admin/dashboard'
+    : role === 'staff'
+      ? STAFF_ADMIN_ENTRY_ROUTES.find(({ permission }) =>
+          hasPermission(permission)
+        )?.path || '/admin/change-password'
+      : null;
+
  return (
 <header className="sticky top-0 z-50 border-b border-gray-200 bg-white">
   <div className="mx-auto w-full max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
@@ -155,9 +178,9 @@ const CustomerHeader = () => {
             Đơn mua
           </Link>
 
-          {user.role === 'Admin' && (
+          {adminEntryPath && (
             <Link
-              to="/admin/dashboard"
+              to={adminEntryPath}
               onClick={() => setIsUserMenuOpen(false)}
               className="border-t border-gray-100 px-4 py-2 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
             >

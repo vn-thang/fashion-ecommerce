@@ -55,8 +55,10 @@ const conversationService = {
 
   const normalizedRole =
     role?.toUpperCase();
+  const isInternalStaff =
+    ['ADMIN', 'STAFF'].includes(normalizedRole);
 
-  if (normalizedRole !== 'ADMIN') {
+  if (!isInternalStaff) {
     const isCustomer =
       conversation.customerId === userId;
 
@@ -142,7 +144,9 @@ markAsRead: async ({
   }
 
   const normalizedRole = role?.toUpperCase();
-  if (normalizedRole !== 'ADMIN') {
+  const isInternalStaff =
+    ['ADMIN', 'STAFF'].includes(normalizedRole);
+  if (!isInternalStaff) {
     const isCustomer =
       conversation.customerId === userId;
 
@@ -171,7 +175,7 @@ markAsRead: async ({
 
   if (
     !participant &&
-    normalizedRole === 'ADMIN'
+    isInternalStaff
   ) {
     participant =
       await conversationRepository.addParticipant({
@@ -182,7 +186,7 @@ markAsRead: async ({
 
   if (
     !participant &&
-    normalizedRole !== 'ADMIN'
+    !isInternalStaff
   ) {
     throw new Error(
       MESSAGES.NOT_CONVERSATION_PARTICIPANT
@@ -225,9 +229,11 @@ markAsRead: async ({
     }
 
     const normalizedRole = role?.toUpperCase();
+    const isInternalStaff =
+      ['ADMIN', 'STAFF'].includes(normalizedRole);
 
     if (
-      normalizedRole !== 'ADMIN' &&
+      !isInternalStaff &&
       conversation.customerId !== userId
     ) {
       throw new Error(MESSAGES.NOT_CONVERSATION_PARTICIPANT);

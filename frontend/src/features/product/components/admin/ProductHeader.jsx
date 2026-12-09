@@ -1,6 +1,6 @@
 import Button from '../../../../shared/components/Button';
 
-const ProductHeader = ({ onAdd }) => {
+const ProductHeader = ({ onAdd, canCreate = true }) => {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200/60 pb-5">
       <div>
@@ -16,6 +16,8 @@ const ProductHeader = ({ onAdd }) => {
         variant="primary"
         className="shadow-md shadow-indigo-600/10 hover:shadow-lg font-semibold px-5 bg-indigo-600 hover:bg-indigo-700 text-white"
         onClick={onAdd}
+        disabled={!canCreate}
+        title={canCreate ? undefined : 'Bạn không có quyền tạo sản phẩm'}
       >
         <span className="text-sm leading-none mr-1">+</span> Thêm sản phẩm mới
       </Button>

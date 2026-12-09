@@ -223,6 +223,8 @@ register: async ({ fullName, email, password }) => {
 
     const refreshToken =
       signRefreshToken(user.id);
+    const permissions =
+      await authRepository.findPermissionsByRole(user.role);
     const expiresAt = new Date();
     expiresAt.setDate(
       expiresAt.getDate() + 7
@@ -241,7 +243,8 @@ register: async ({ fullName, email, password }) => {
         email: user.email,
         fullName: user.fullName,
         role: user.role,
-        emailVerified: user.emailVerified
+        emailVerified: user.emailVerified,
+        permissions
       }
     };
   },

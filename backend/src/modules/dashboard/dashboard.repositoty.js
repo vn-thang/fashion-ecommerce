@@ -8,7 +8,12 @@ const {
 } = require('./dashboard.constants');
 
 const dashboardRepository = {
-  getSummary: async (orderWhere, startDate, endDate) => {
+  getSummary: async (
+    orderWhere,
+    startDate,
+    endDate,
+    { includeAdminMetrics = true } = {}
+  ) => {
     const paymentWhere = {
       status: PAYMENT_STATUS.SUCCESS,
       paidAt: {
@@ -30,13 +35,14 @@ const dashboardRepository = {
       cancelledOrders,
       lowStockProducts
     ] = await Promise.all([
-      // Doanh thu
-      prisma.payment.aggregate({
-        where: paymentWhere,
-        _sum: {
-          amount: true
-        }
-      }),
+      includeAdminMetrics
+        ? prisma.payment.aggregate({
+            where: paymentWhere,
+            _sum: {
+              amount: true
+            }
+          })
+        : Promise.resolve(null),
 
       // Tổng đơn
       prisma.order.count({
@@ -44,14 +50,16 @@ const dashboardRepository = {
       }),
 
       // Khách hàng mới
-      prisma.user.count({
-        where: {
-          role: 'Customer',
-          ...(orderWhere.createdAt && {
-            createdAt: orderWhere.createdAt
+      includeAdminMetrics
+        ? prisma.user.count({
+            where: {
+              role: 'Customer',
+              ...(orderWhere.createdAt && {
+                createdAt: orderWhere.createdAt
+              })
+            }
           })
-        }
-      }),
+        : Promise.resolve(null),
 
       // Sản phẩm đã bán
       prisma.orderItem.aggregate({
@@ -114,9 +122,11 @@ const dashboardRepository = {
     ]);
 
     return {
-      revenue: Number(revenue._sum.amount || 0),
+      ...(includeAdminMetrics && {
+        revenue: Number(revenue._sum.amount || 0),
+        newCustomers
+      }),
       totalOrders,
-      newCustomers,
       soldProducts: soldProducts._sum.quantity || 0,
       pendingOrders,
       shippingOrders,

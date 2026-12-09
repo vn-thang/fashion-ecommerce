@@ -4,11 +4,14 @@ FashionHub là website thương mại điện tử thời trang, gồm cửa hà
 
 ## Chức năng chính
 
-- Duyệt sản phẩm, giỏ hàng, thanh toán, theo dõi đơn hàng và gửi đánh giá.
-- Đăng ký, xác thực email, quản lý tài khoản và địa chỉ.
-- Quản trị sản phẩm, danh mục, thương hiệu, tồn kho, đơn hàng, thanh toán, người dùng và đổi trả.
-- Khuyến mãi, flash sale, thông báo và chat hỗ trợ khách hàng.
-- Tích hợp Firebase, Cloudinary, VNPay và Google Apps Script để gửi email.
+- Khách hàng có thể duyệt sản phẩm, quản lý giỏ hàng và địa chỉ, thanh toán VNPay, theo dõi đơn hàng, yêu cầu đổi trả và gửi đánh giá.
+- Đăng ký, xác thực email, quản lý hồ sơ và đổi mật khẩu.
+- Admin quản lý cửa hàng, sản phẩm, danh mục, thương hiệu, đơn hàng, thanh toán, người dùng, đổi trả và đánh giá; Staff được cấp quyền theo chức năng.
+- Quản lý kho gồm nhập hàng, xuất hàng, điều chỉnh tồn và xem lịch sử giao dịch.
+- Dashboard vận hành và Audit Log hỗ trợ theo dõi tình hình hoạt động, tồn kho và thao tác của nhân viên.
+- RBAC cho Admin, Staff và Customer; quyền của Staff và Customer có thể cấu hình theo chức năng.
+- Mã giảm giá, Flash Sale, thông báo cho khách hàng và nhân viên theo quyền xử lý, cùng chat realtime hỗ trợ khách hàng.
+- Tích hợp VNPay, Firebase Cloud Messaging, Cloudinary và Google Apps Script để gửi email.
 
 ## Yêu cầu
 

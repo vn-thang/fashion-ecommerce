@@ -7,3 +7,55 @@
   font-size: 14px;
   line-height: 1.5;
 }
+
+.admin-shell {
+  --admin-font-family:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --admin-font-xs: 0.75rem;
+  --admin-font-sm: 0.875rem;
+  --admin-font-base: 1rem;
+  --admin-font-lg: 1.125rem;
+  --admin-font-xl: 1.25rem;
+  --admin-font-2xl: 1.5rem;
+  --admin-font-3xl: 1.875rem;
+
+  font-family: var(--admin-font-family);
+  font-size: var(--admin-font-sm);
+  line-height: 1.5;
+}
+
+.admin-shell [class*="text-xs"],
+.admin-shell [class*="text-[10px]"],
+.admin-shell [class*="text-[11px]"],
+.admin-shell [class*="text-[12px]"] {
+  font-size: var(--admin-font-xs) !important;
+}
+
+.admin-shell [class*="text-sm"],
+.admin-shell [class*="text-[13px]"],
+.admin-shell [class*="text-[14px]"] {
+  font-size: var(--admin-font-sm) !important;
+}
+
+.admin-shell [class*="text-base"],
+.admin-shell [class*="text-[15px]"],
+.admin-shell [class*="text-[16px]"] {
+  font-size: var(--admin-font-base) !important;
+}
+
+.admin-shell [class*="text-lg"] {
+  font-size: var(--admin-font-lg) !important;
+}
+
+.admin-shell [class*="text-xl"] {
+  font-size: var(--admin-font-xl) !important;
+}
+
+.admin-shell [class*="text-2xl"] {
+  font-size: var(--admin-font-2xl) !important;
+}
+
+.admin-shell [class*="text-3xl"] {
+  font-size: var(--admin-font-3xl) !important;
+}

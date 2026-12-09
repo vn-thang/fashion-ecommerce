@@ -1,7 +1,11 @@
 import ImageUpload from '../../../../shared/components/ImageUpload';
 import { useProductImages } from '../../hooks/useProductImages';
+import { useAuth } from '../../../auth/store/authContext';
 
 const ProductImageGallery = ({ productId }) => {
+  const { hasPermission } = useAuth();
+  const canUploadImages = hasPermission('products.update');
+  const canDeleteImages = hasPermission('products.delete');
   const {
     images,
     isLoading,
@@ -18,11 +22,24 @@ const ProductImageGallery = ({ productId }) => {
       </h4>
 
       <div className="mb-5">
-        <ImageUpload
-          multiple
-          onChange={uploadImages}
-          disabled={isUploading}
-        />
+        {canUploadImages ? (
+          <ImageUpload
+            multiple
+            onChange={files => {
+              if (canUploadImages) uploadImages(files);
+            }}
+            disabled={isUploading}
+          />
+        ) : (
+          <button
+            type="button"
+            disabled
+            title="Bạn không có quyền cập nhật sản phẩm"
+            className="w-full cursor-not-allowed rounded-xl border-2 border-dashed border-gray-300 bg-slate-50/50 p-8 text-center text-sm font-medium text-slate-400"
+          >
+            Bạn không có quyền tải ảnh lên
+          </button>
+        )}
 
         {isUploading && (
           <p className="mt-2 text-xs text-indigo-600">
@@ -55,9 +72,9 @@ const ProductImageGallery = ({ productId }) => {
                 <button
                   type="button"
                   onClick={() => deleteImage(img.id)}
-                  disabled={deletingImageId === img.id}
+                  disabled={deletingImageId === img.id || !canDeleteImages}
                   className="p-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 disabled:opacity-50 transition-colors shadow"
-                  title="Xóa ảnh"
+                  title={canDeleteImages ? 'Xóa ảnh' : 'Bạn không có quyền xóa sản phẩm'}
                 >
                   {deletingImageId === img.id
                     ? '...'

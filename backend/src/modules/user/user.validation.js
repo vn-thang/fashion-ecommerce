@@ -90,7 +90,18 @@ const userValidation = {
   }
 
   next();
-}
+},
+
+  validateUserRole: (req, res, next) => {
+    const { role } = req.body;
+    if (!['Admin', 'Staff', 'Customer'].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Role không hợp lệ!'
+      });
+    }
+    next();
+  }
 };
 
 module.exports = userValidation;

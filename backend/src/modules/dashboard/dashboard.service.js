@@ -1,7 +1,10 @@
 const dashboardRepository = require('./dashboard.repositoty');
 
 const dashboardService = {
-  async getDashboard(query) {
+  async getDashboard(
+    query,
+    { includeAdminMetrics = true } = {}
+  ) {
     const { startDate, endDate } =
       dashboardService.buildDateRange(query);
 
@@ -14,50 +17,51 @@ const dashboardService = {
 
     const [
       summary,
-      revenueChart,
       orderStatusChart,
-
       topProductsRaw,
-      topCustomersRaw,
-
-      brandRevenue,
-      categoryRevenue
+      adminMetricData
     ] = await Promise.all([
       dashboardRepository.getSummary(
         where,
         startDate,
-        endDate
+        endDate,
+        { includeAdminMetrics }
       ),
-
-      dashboardRepository.getRevenueChart(
-        startDate,
-        endDate
-      ),
-
       dashboardRepository.getOrderStatusChart(
         where
       ),
-
       dashboardRepository.getTopProducts(
         startDate,
         endDate
       ),
-
-      dashboardRepository.getTopCustomers(
-        startDate,
-        endDate
-      ),
-
-      dashboardRepository.getBrandRevenue(
-        startDate,
-        endDate
-      ),
-
-      dashboardRepository.getCategoryRevenue(
-        startDate,
-        endDate
-      )
+      includeAdminMetrics
+        ? Promise.all([
+            dashboardRepository.getRevenueChart(
+              startDate,
+              endDate
+            ),
+            dashboardRepository.getTopCustomers(
+              startDate,
+              endDate
+            ),
+            dashboardRepository.getBrandRevenue(
+              startDate,
+              endDate
+            ),
+            dashboardRepository.getCategoryRevenue(
+              startDate,
+              endDate
+            )
+          ])
+        : Promise.resolve(null)
     ]);
+
+    const [
+      revenueChart = [],
+      topCustomersRaw = [],
+      brandRevenue = [],
+      categoryRevenue = []
+    ] = adminMetricData || [];
 
     const variantIds = topProductsRaw.map(
       item => item.productVariantId
@@ -94,62 +98,58 @@ const dashboardService = {
       };
     });
 
-    const topCustomers = topCustomersRaw
-      .map(user => {
-        const totalSpent = user.orders.reduce(
-          (sum, order) =>
-            sum +
-            Number(order.payment?.amount || 0),
-          0
-        );
-
-        return {
-          id: user.id,
-
-          fullName: user.fullName,
-
-          avatarUrl: user.avatarUrl,
-
-          totalOrders: user.orders.length,
-
-          totalSpent
-        };
-      })
-      .sort(
-        (a, b) =>
-          b.totalSpent - a.totalSpent
-      )
-      .slice(0, 5);
-
-    return {
+    const dashboard = {
       summary,
+      orderStatusChart,
+      topProducts
+    };
 
-      revenueChart: revenueChart.map(
+    if (includeAdminMetrics) {
+      dashboard.revenueChart = revenueChart.map(
         item => ({
           date: item.date,
           revenue: Number(item.revenue)
         })
-      ),
+      );
 
-      orderStatusChart,
+      dashboard.topCustomers = topCustomersRaw
+        .map(user => {
+          const totalSpent = user.orders.reduce(
+            (sum, order) =>
+              sum +
+              Number(order.payment?.amount || 0),
+            0
+          );
 
-      topProducts,
+          return {
+            id: user.id,
+            fullName: user.fullName,
+            avatarUrl: user.avatarUrl,
+            totalOrders: user.orders.length,
+            totalSpent
+          };
+        })
+        .sort(
+          (a, b) =>
+            b.totalSpent - a.totalSpent
+        )
+        .slice(0, 5);
 
-      topCustomers,
-
-      brandRevenue: brandRevenue.map(item => ({
+      dashboard.brandRevenue = brandRevenue.map(item => ({
         id: item.id,
         name: item.name,
         revenue: Number(item.revenue)
-      })),
+      }));
 
-      categoryRevenue:
+      dashboard.categoryRevenue =
         categoryRevenue.map(item => ({
           id: item.id,
           name: item.name,
           revenue: Number(item.revenue)
-        }))
-    };
+        }));
+    }
+
+    return dashboard;
   },
 
   buildDateRange(query) {

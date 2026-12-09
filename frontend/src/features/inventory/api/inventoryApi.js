@@ -23,6 +23,10 @@ export const inventoryApi = {
     return await axiosInstance.post('/admin/inventory/import', data);
   },
 
+  exportStock: async data => {
+    return await axiosInstance.post('/admin/inventory/export', data);
+  },
+
   adjustStock: async data => {
     return await axiosInstance.post('/admin/inventory/adjust', data);
   }

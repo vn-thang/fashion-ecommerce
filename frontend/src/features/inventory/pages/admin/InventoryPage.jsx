@@ -6,8 +6,10 @@ import InventoryAdjustmentModal from '../../components/admin/InventoryAdjustment
 import InventoryDetailModal from '../../components/admin/InventoryDetailModal';
 
 import { useInventory } from '../../hooks/useInventory';
+import { useAuth } from '../../../auth/store/authContext';
 
 const InventoryPage = () => {
+  const { hasPermission } = useAuth();
   const {
     loading,
     saving,
@@ -24,6 +26,7 @@ const InventoryPage = () => {
     selectedTransaction,
 
     isImportOpen,
+    isExportOpen,
     isAdjustmentOpen,
     isDetailOpen,
 
@@ -39,12 +42,15 @@ const InventoryPage = () => {
     changePage,
 
     importStock,
+    exportStock,
     adjustStock,
 
     openImport,
+    openExport,
     openAdjustment,
 
     closeImport,
+    closeExport,
     closeAdjustment
   } = useInventory();
 
@@ -61,7 +67,11 @@ const InventoryPage = () => {
 
       <InventoryHeader
         onImport={openImport}
+        onExport={openExport}
         onAdjustment={openAdjustment}
+        canImport={hasPermission('inventory.import')}
+        canExport={hasPermission('inventory.export')}
+        canAdjust={hasPermission('inventory.adjust')}
       />
 
       <InventoryFilter
@@ -91,6 +101,7 @@ const InventoryPage = () => {
       />
 
       <InventoryAdjustmentModal
+        mode="adjustment"
         isOpen={isAdjustmentOpen}
         onClose={closeAdjustment}
         form={form}
@@ -100,6 +111,20 @@ const InventoryPage = () => {
         onKeywordChange={setVariantKeyword}
         handleChange={handleChange}
         onSubmit={adjustStock}
+        saving={saving}
+      />
+
+      <InventoryAdjustmentModal
+        mode="export"
+        isOpen={isExportOpen}
+        onClose={closeExport}
+        form={form}
+        variants={variants}
+        loadingVariants={loadingVariants}
+        keyword={variantKeyword}
+        onKeywordChange={setVariantKeyword}
+        handleChange={handleChange}
+        onSubmit={exportStock}
         saving={saving}
       />
 

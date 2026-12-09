@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Button from '../../../../shared/components/Button';
 import Pagination from '../../../../shared/components/Pagination';
+import { useAuth } from '../../../auth/store/authContext';
 
 const ProductTable = ({ 
   products = [], 
@@ -13,6 +14,9 @@ const ProductTable = ({
   onPageChange
 }) => {
   const [expandedRows, setExpandedRows] = useState({});
+  const { hasPermission } = useAuth();
+  const canUpdateProduct = hasPermission('products.update');
+  const canDeleteProduct = hasPermission('products.delete');
 
   const toggleRow = (productId) => {
     setExpandedRows((prev) => ({
@@ -176,6 +180,8 @@ const ProductTable = ({
         variant="outline"
         className="border-gray-200 bg-white text-slate-600 shadow-none hover:border-indigo-500 hover:text-indigo-600"
         onClick={() => onEdit(item)}
+        disabled={!canUpdateProduct}
+        title={canUpdateProduct ? undefined : 'Bạn không có quyền cập nhật sản phẩm'}
       >
         ✏️ Sửa
       </Button>
@@ -185,6 +191,8 @@ const ProductTable = ({
         variant="danger"
         className="border border-rose-200 bg-rose-50 text-rose-600 shadow-none hover:bg-rose-600 hover:text-white"
         onClick={() => onDelete(item.id)}
+        disabled={!canDeleteProduct}
+        title={canDeleteProduct ? undefined : 'Bạn không có quyền xóa sản phẩm'}
       >
         🗑️ Ẩn
       </Button>
@@ -195,6 +203,8 @@ const ProductTable = ({
       variant="outline"
       className="border-indigo-200 bg-indigo-50 text-indigo-600 shadow-none hover:border-indigo-500 hover:bg-indigo-600 hover:text-white"
       onClick={() => onEdit(item)}
+      disabled={!canUpdateProduct}
+      title={canUpdateProduct ? undefined : 'Bạn không có quyền cập nhật sản phẩm'}
     >
       ✏️ Kích hoạt lại
     </Button>

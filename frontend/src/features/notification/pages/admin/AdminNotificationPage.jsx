@@ -8,6 +8,7 @@ import NotificationList from '../../components/NotificationList';
 import NotificationDetailModal from '../../components/NotificationDetailModal';
 import { useNotification } from '../../hooks/useNotification';
 import { getNotificationDestination } from '../../utils/notificationNavigation';
+import { useAuth } from '../../../auth/store/authContext';
 
 const CATEGORIES = [
   { value: 'all', label: 'Tất cả' },
@@ -20,6 +21,7 @@ const CATEGORIES = [
 
 const AdminNotificationPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const {
     loading,
     notifications,
@@ -46,7 +48,7 @@ const AdminNotificationPage = () => {
   const handleNavigateToDestination = () => {
     const destination = getNotificationDestination(
       selectedNotification,
-      'ADMIN'
+      user?.role
     );
 
     if (!destination) {
@@ -64,11 +66,11 @@ const AdminNotificationPage = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">
-              Thông báo quản trị
+              Thông báo vận hành
             </h1>
 
             <p className="mt-1 text-sm text-gray-500">
-              Theo dõi các hoạt động và sự kiện quan trọng của hệ thống.
+              Theo dõi thông báo đơn hàng, thanh toán, kho, đổi trả và đánh giá.
             </p>
           </div>
 
@@ -142,7 +144,10 @@ const AdminNotificationPage = () => {
         notification={selectedNotification}
         onClose={handleCloseModal}
         onNavigate={
-          getNotificationDestination(selectedNotification, 'ADMIN')
+          getNotificationDestination(
+            selectedNotification,
+            user?.role
+          )
             ? handleNavigateToDestination
             : null
         }

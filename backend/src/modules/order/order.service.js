@@ -404,7 +404,7 @@ try {
     });
   }
 
-  await notificationService.notifyAdmins({
+  await notificationService.notifyOperationalUsers({
     title: NOTIFICATION_ADMIN.NEW_ORDER_TITLE,
     content: NOTIFICATION_ADMIN.NEW_ORDER_CONTENT(
       order.orderNumber
@@ -531,7 +531,7 @@ cancelOrder: async (
       }
     });
 
-    await notificationService.notifyAdmins({
+    await notificationService.notifyOperationalUsers({
       title: NOTIFICATION_ADMIN.ORDER_CANCELLED_TITLE,
       content: `${NOTIFICATION_ADMIN.ORDER_CANCELLED_CONTENT(order.orderNumber)} Lý do: ${reason}`,
       type: TYPE.ADMIN_ORDER_CANCELLED,
@@ -1121,16 +1121,17 @@ cancelExpiredPendingOrders: async () => {
           }
         });
 
-        await notificationService.notifyAdmins({ 
-          title: NOTIFICATION_ADMIN.ORDER_CANCELLED_TITLE, 
-          content: `${NOTIFICATION_ADMIN.ORDER_CANCELLED_CONTENT( order.orderNumber )} 
-          Hệ thống đã tự động hủy do quá thời gian thanh toán.`, 
-          type: TYPE.ADMIN_ORDER_CANCELLED, 
-          data: { orderId: order.id, 
-            orderNumber: order.orderNumber, 
-            status: ORDER_STATUS.CANCELLED, 
-            cancelledBy: ORDER_CANCELLED_BY.SYSTEM } 
-          });
+        await notificationService.notifyOperationalUsers({
+          title: NOTIFICATION_ADMIN.ORDER_CANCELLED_TITLE,
+          content: `${NOTIFICATION_ADMIN.ORDER_CANCELLED_CONTENT(order.orderNumber)} Hệ thống đã tự động hủy do quá thời gian thanh toán.`,
+          type: TYPE.ADMIN_ORDER_CANCELLED,
+          data: {
+            orderId: order.id,
+            orderNumber: order.orderNumber,
+            status: ORDER_STATUS.CANCELLED,
+            cancelledBy: ORDER_CANCELLED_BY.SYSTEM
+          }
+        });
       } catch (error) {
         console.error(
           'Auto cancel notification failed:',

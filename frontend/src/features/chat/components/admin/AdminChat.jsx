@@ -3,6 +3,7 @@ import ChatMessageList from '../ChatMessageList';
 import ChatInput from '../ChatInput';
 import { useAdminChat } from '../../hooks/useAdminChat';
 import AdminConversationList from './AdminConversationList';
+import { useAuth } from '../../../auth/store/authContext';
 
 const formatLastSeen = date => {
   if (!date) return 'Không rõ';
@@ -32,6 +33,8 @@ const formatLastSeen = date => {
 };
 
 const AdminChat = ({ currentUserId }) => {
+  const { hasPermission } = useAuth();
+  const canUpdateChat = hasPermission('chat.update');
   const {
     conversations,
     conversation,
@@ -53,10 +56,10 @@ const AdminChat = ({ currentUserId }) => {
 
   const [showConversationList, setShowConversationList] = useState(true);
   useEffect(() => {
-    if (!conversation?.id) return;
+    if (!conversation?.id || !canUpdateChat) return;
 
     readConversation();
-  }, [conversation?.id, readConversation]);
+  }, [conversation?.id, readConversation, canUpdateChat]);
 
   const handleSelectConversation = item => {
     selectConversation(item);
@@ -123,6 +126,7 @@ const AdminChat = ({ currentUserId }) => {
               onTypingStop={handleTypingStop}
               sending={sending}
               uploading={uploading}
+              canSend={canUpdateChat}
             />
           </>
         )}

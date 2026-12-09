@@ -5,6 +5,95 @@ const prisma = new PrismaClient();
 
 async function main() {
   console.log('🔥 BẮT ĐẦU SEED DATABASE...\n');
+  await prisma.rolePermission.deleteMany({});
+  await prisma.permission.deleteMany({});
+  await prisma.role.deleteMany({});
+
+  const permissionCodes = [
+    '*',
+    'categories.read',
+    'categories.create', 'categories.update', 'categories.delete',
+    'brands.read',
+    'brands.create', 'brands.update', 'brands.delete',
+    'flash_sales.read',
+    'flash_sales.create', 'flash_sales.update', 'flash_sales.delete',
+    'products.read', 'products.create', 'products.update', 'products.delete',
+    'orders.read', 'orders.create', 'orders.update', 'orders.delete',
+    'payments.read', 'payments.create', 'payments.update', 'payments.delete',
+    'returns.read', 'returns.create', 'returns.update', 'returns.delete',
+    'reviews.read', 'reviews.create', 'reviews.update', 'reviews.delete',
+    'chat.read', 'chat.create', 'chat.update', 'chat.delete',
+    'dashboard.read',
+    'inventory.read', 'inventory.import', 'inventory.export',
+    'inventory.adjust',
+    'users.read', 'users.update', 'users.manage_roles',
+    'audit_logs.read'
+  ];
+
+  for (const code of permissionCodes) {
+    await prisma.permission.create({
+      data: { code, description: code }
+    });
+  }
+
+  const adminRole = await prisma.role.create({
+    data: { name: 'Admin', description: 'Toàn quyền quản trị hệ thống' }
+  });
+  const staffRole = await prisma.role.create({
+    data: { name: 'Staff', description: 'Nhân viên vận hành đơn hàng và hỗ trợ khách' }
+  });
+  await prisma.role.create({
+    data: { name: 'Customer', description: 'Khách hàng mua sắm' }
+  });
+
+  await prisma.rolePermission.create({
+    data: {
+      roleId: adminRole.id,
+      permissionId: (await prisma.permission.findUnique({ where: { code: '*' } })).id
+    }
+  });
+
+  const staffCodes = [
+    'categories.read', 'brands.read', 'flash_sales.read',
+    'products.read', 'products.create', 'products.update', 'products.delete',
+    'orders.read', 'orders.create', 'orders.update', 'orders.delete',
+    'payments.read', 'payments.create', 'payments.update', 'payments.delete',
+    'returns.read', 'returns.create', 'returns.update', 'returns.delete',
+    'reviews.read', 'reviews.create', 'reviews.update', 'reviews.delete',
+    'chat.read', 'chat.create', 'chat.update', 'chat.delete',
+    'dashboard.read',
+    'inventory.read',
+    'inventory.adjust'
+  ];
+
+  for (const code of staffCodes) {
+    await prisma.rolePermission.create({
+      data: {
+        roleId: staffRole.id,
+        permissionId: (await prisma.permission.findUnique({ where: { code } })).id
+      }
+    });
+  }
+
+  const customerRole = await prisma.role.findUnique({
+    where: { name: 'Customer' }
+  });
+  const customerCodes = [
+    'orders.read', 'orders.create', 'orders.update',
+    'payments.read', 'payments.create',
+    'returns.read', 'returns.create',
+    'reviews.read', 'reviews.create',
+    'chat.read', 'chat.create', 'chat.update'
+  ];
+  for (const code of customerCodes) {
+    await prisma.rolePermission.create({
+      data: {
+        roleId: customerRole.id,
+        permissionId: (await prisma.permission.findUnique({ where: { code } })).id
+      }
+    });
+  }
+
   console.log('🧹 Đang xóa dữ liệu cũ...');
   await prisma.productVariant.deleteMany({});
   await prisma.productImage.deleteMany({});
@@ -18,6 +107,7 @@ async function main() {
       email: {
         in: [
           'admin@gmail.com',
+          'staff@gmail.com',
           'user01@gmail.com',
           'user02@gmail.com',
           'user03@gmail.com'
@@ -39,6 +129,18 @@ async function main() {
       fullName: 'FashionHub Admin',
       phoneNumber: '0999999999',
       role: 'Admin',
+      isActive: true,
+      emailVerified: true
+    }
+  });
+
+  await prisma.user.create({
+    data: {
+      email: 'staff@gmail.com',
+      passwordHash,
+      fullName: 'FashionHub Staff',
+      phoneNumber: '0988888888',
+      role: 'Staff',
       isActive: true,
       emailVerified: true
     }
@@ -82,7 +184,7 @@ async function main() {
     })
   ]);
 
-  console.log(`✅ 1 Admin + ${users.length} Customer\n`);
+  console.log(`✅ 1 Admin + 1 Staff + ${users.length} Customer\n`);
 
   console.log('🏷️ Đang tạo Brands...');
 
@@ -678,7 +780,8 @@ async function main() {
   console.log('==============================================');
   console.log('');
   console.log('🔐 Tài khoản test:');
-  console.log('Admin    : admin@fashionhub.com / 123456');
+  console.log('Admin    : admin@gmail.com / 12345678');
+  console.log('Staff    : staff@gmail.com / 12345678');
   console.log('Customer : user1@gmail.com / 123456');
   console.log('Customer : user2@gmail.com / 123456');
   console.log('Customer : user3@gmail.com / 123456');

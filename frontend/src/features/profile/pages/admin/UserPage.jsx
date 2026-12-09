@@ -5,10 +5,13 @@ import UserFilter from '../../components/admin/UserFilter';
 import UserTable from '../../components/admin/UserTable';
 import UserDetailModal from '../../components/admin/UserDetailModal';
 import UserStatusModal from '../../components/admin/UserStatusModal';
+import UserRoleModal from '../../components/admin/UserRoleModal';
 
 import { useAdminUser } from '../../hooks/admin/useAdminUser';
+import { useAuth } from '../../../auth/store/authContext';
 
 const UserPage = () => {
+  const { user: currentUser } = useAuth();
   const {
     users,
     selectedUser,
@@ -24,13 +27,19 @@ const UserPage = () => {
     handleSearch,
 
     loadUserDetail,
-    updateUserStatus
+    updateUserStatus,
+    updateUserRole
   } = useAdminUser();
 
   const [openDetail, setOpenDetail] = useState(false);
   const [openStatus, setOpenStatus] = useState(false);
+  const [openRole, setOpenRole] = useState(false);
   const [selectedStatusUser, setSelectedStatusUser] =
     useState(null);
+  const [selectedRoleUser, setSelectedRoleUser] =
+    useState(null);
+  const [isRoleUpdating, setIsRoleUpdating] =
+    useState(false);
 
 const handleOpenDetail = async userId => {
   await loadUserDetail(userId);
@@ -42,6 +51,11 @@ const handleOpenDetail = async userId => {
     setOpenStatus(true);
   };
 
+  const handleOpenRole = user => {
+    setSelectedRoleUser(user);
+    setOpenRole(true);
+  };
+
   const handleConfirmStatus = async isActive => {
     const success = await updateUserStatus(
       selectedStatusUser.id,
@@ -51,6 +65,23 @@ const handleOpenDetail = async userId => {
     if (success) {
       setOpenStatus(false);
       setSelectedStatusUser(null);
+    }
+  };
+
+  const handleConfirmRole = async role => {
+    setIsRoleUpdating(true);
+    try {
+      const success = await updateUserRole(
+        selectedRoleUser.id,
+        role
+      );
+
+      if (success) {
+        setOpenRole(false);
+        setSelectedRoleUser(null);
+      }
+    } finally {
+      setIsRoleUpdating(false);
     }
   };
 
@@ -71,7 +102,9 @@ const handleOpenDetail = async userId => {
   totalPages={totalPages}
   onPageChange={handlePageChange}
   onView={handleOpenDetail}
-  onToggleStatus={handleOpenStatus} 
+  onToggleStatus={handleOpenStatus}
+  onChangeRole={handleOpenRole}
+  currentUserId={currentUser?.id}
 />
 
    <UserDetailModal
@@ -88,6 +121,19 @@ const handleOpenDetail = async userId => {
     setSelectedStatusUser(null);
   }}
   onConfirm={handleConfirmStatus}
+/>
+
+<UserRoleModal
+  key={selectedRoleUser?.id || 'no-user'}
+  isOpen={openRole}
+  user={selectedRoleUser}
+  isLoading={isRoleUpdating}
+  onClose={() => {
+    if (isRoleUpdating) return;
+    setOpenRole(false);
+    setSelectedRoleUser(null);
+  }}
+  onConfirm={handleConfirmRole}
 />
 
     </div>

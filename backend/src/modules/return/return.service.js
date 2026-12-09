@@ -129,7 +129,7 @@ const returnRequest =
     });
 
     try {
-      await notificationService.notifyAdmins({
+      await notificationService.notifyOperationalUsers({
         title: 'Có yêu cầu trả hàng mới',
         content:
           `Khách hàng vừa gửi yêu cầu trả hàng cho đơn ${returnRequest.order.orderNumber}.`,

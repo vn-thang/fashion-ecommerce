@@ -52,6 +52,7 @@ const FlashSaleVariantHeader = ({
             variant="primary"
             onClick={onAdd}
             disabled={!canEdit}
+            title={!canEdit ? 'Bạn không có quyền cập nhật Flash Sale.' : undefined}
             className="bg-rose-600 hover:bg-rose-700 text-white whitespace-nowrap"
           >
             + Thêm sản phẩm

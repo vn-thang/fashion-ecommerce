@@ -1,6 +1,9 @@
 const prisma = require('../../config/database');
 const { isLowStockTransition } = require('../../constants/inventory.constant');
-const { INVENTORY_MESSAGES } = require('./inventory.constants');
+const {
+  INVENTORY_MESSAGES,
+  INVENTORY_TYPE
+} = require('./inventory.constants');
 
 const STOCK_TRANSACTION_SELECT = {
   id: true,
@@ -201,7 +204,24 @@ const inventoryRepository = {
       quantity,
       note,
       createdBy,
-      type: 'Import'
+      type: INVENTORY_TYPE.IMPORT
+    });
+  },
+
+  exportStockTransaction: async ({
+    productVariantId,
+    idempotencyKey,
+    quantity,
+    note,
+    createdBy
+  }) => {
+    return await applyStockTransaction({
+      productVariantId,
+      idempotencyKey,
+      quantity: -quantity,
+      note,
+      createdBy,
+      type: INVENTORY_TYPE.EXPORT
     });
   },
 
@@ -218,7 +238,7 @@ const inventoryRepository = {
       quantity,
       note,
       createdBy,
-      type: 'Adjustment'
+      type: INVENTORY_TYPE.ADJUSTMENT
     });
   },
 

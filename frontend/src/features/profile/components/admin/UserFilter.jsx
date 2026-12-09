@@ -40,6 +40,10 @@ const UserFilter = ({
             <option value="Admin">
               Admin
             </option>
+
+            <option value="Staff">
+              Staff
+            </option>
           </select>
         </div>
 

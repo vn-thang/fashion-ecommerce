@@ -30,7 +30,7 @@ const CUSTOMER_DESTINATIONS = {
 
 export const getNotificationDestination = (notification, role) => {
   const destinations =
-    role?.toUpperCase() === 'ADMIN'
+    ['ADMIN', 'STAFF'].includes(role?.toUpperCase())
       ? ADMIN_DESTINATIONS
       : CUSTOMER_DESTINATIONS;
 

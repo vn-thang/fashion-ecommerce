@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Modal from '../../../../shared/components/Modal';
 import Button from '../../../../shared/components/Button';
 import ReturnStatus from '../ReturnStatus';
+import ReturnTimeline from '../customer/ReturnTimeline';
 import ReturnProductList from './ReturnProductList';
 
 const PAYMENT_METHOD_LABEL = {
@@ -36,7 +37,8 @@ const ReturnDetailModal = ({
   onApprove,
   onReject,
   onReceived,
-  onComplete
+  onComplete,
+  canUpdate = true
 }) => {
   const [rejectReason, setRejectReason] = useState('');
 
@@ -89,6 +91,16 @@ const ReturnDetailModal = ({
             </div>
 
             <ReturnStatus status={status} />
+          </div>
+
+          <div>
+            <h3 className="mb-3 text-xs font-semibold text-slate-800">
+              Tiến trình trả hàng
+            </h3>
+            <ReturnTimeline
+              status={status}
+              returnRequest={returnRequest}
+            />
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
@@ -208,7 +220,9 @@ const ReturnDetailModal = ({
                   rows={3}
                   value={rejectReason}
                   onChange={e => setRejectReason(e.target.value)}
+                  disabled={!canUpdate || actionLoading}
                   placeholder="Nhập lý do nếu từ chối..."
+                  title={canUpdate ? undefined : 'Bạn không có quyền cập nhật yêu cầu trả hàng'}
                   className="w-full resize-none rounded-xl border border-gray-300 bg-white px-4 py-3 text-xs outline-none transition focus:border-red-400 focus:ring-2 focus:ring-red-100"
                 />
               </div>
@@ -219,8 +233,9 @@ const ReturnDetailModal = ({
                   className="text-red-600 hover:bg-red-50"
                   onClick={handleReject}
                   disabled={
-                    actionLoading || !rejectReason.trim()
+                    !canUpdate || actionLoading || !rejectReason.trim()
                   }
+                  title={canUpdate ? undefined : 'Bạn không có quyền cập nhật yêu cầu trả hàng'}
                 >
                   {actionLoading ? 'Đang xử lý...' : 'Từ chối'}
                 </Button>
@@ -228,7 +243,8 @@ const ReturnDetailModal = ({
                 <Button
                   variant="primary"
                   onClick={() => onApprove(returnRequest.id)}
-                  disabled={actionLoading}
+                  disabled={!canUpdate || actionLoading}
+                  title={canUpdate ? undefined : 'Bạn không có quyền cập nhật yêu cầu trả hàng'}
                 >
                   {actionLoading ? 'Đang xử lý...' : 'Duyệt yêu cầu'}
                 </Button>
@@ -256,7 +272,8 @@ const ReturnDetailModal = ({
               <Button
                 variant="primary"
                 onClick={() => onReceived(returnRequest.id)}
-                disabled={actionLoading}
+                disabled={!canUpdate || actionLoading}
+                title={canUpdate ? undefined : 'Bạn không có quyền cập nhật yêu cầu trả hàng'}
               >
                 {actionLoading
                   ? 'Đang xử lý...'
@@ -280,7 +297,8 @@ const ReturnDetailModal = ({
                 <Button
                   variant="primary"
                   onClick={() => onComplete(returnRequest.id)}
-                  disabled={actionLoading}
+                  disabled={!canUpdate || actionLoading}
+                  title={canUpdate ? undefined : 'Bạn không có quyền cập nhật yêu cầu trả hàng'}
                 >
                   {actionLoading
                     ? 'Đang xử lý...'

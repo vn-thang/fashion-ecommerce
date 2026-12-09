@@ -7,6 +7,8 @@ const authenticate =
 
 const checkRole =
   require('../../../middlewares/role.middleware');
+const authorizePermission =
+  checkRole.authorizePermission;
 
 const orderValidation =
   require('../order.validation');
@@ -17,14 +19,14 @@ const adminOrderController =
 router.get(
   '/',
   authenticate,
-  checkRole('ADMIN'),
+  authorizePermission('orders.read'),
   adminOrderController.getAllOrdersForAdmin
 );
 
 router.get(
   '/:id',
   authenticate,
-  checkRole('ADMIN'),
+  authorizePermission('orders.read'),
   orderValidation.validateOrderId,
   adminOrderController.getOrderDetailForAdmin
 );
@@ -32,7 +34,7 @@ router.get(
 router.patch(
   '/:id/status',
   authenticate,
-  checkRole('ADMIN'),
+  authorizePermission('orders.update'),
   orderValidation.validateOrderId,
   adminOrderController.updateOrderStatus
 );
@@ -40,7 +42,7 @@ router.patch(
 router.patch(
   '/:id/cancel',
   authenticate,
-  checkRole('ADMIN'),
+  authorizePermission('orders.delete'),
   orderValidation.validateOrderId,
   adminOrderController.cancelOrder
 );

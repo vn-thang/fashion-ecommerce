@@ -42,6 +42,52 @@ const inventoryValidation = {
     next();
   },
 
+  validateExport(req, res, next) {
+    const {
+      productVariantId,
+      quantity,
+      note,
+      idempotencyKey
+    } = req.body;
+
+    if (
+      typeof idempotencyKey !== 'string' ||
+      !idempotencyKey.trim() ||
+      idempotencyKey.length > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          INVENTORY_MESSAGES.IDEMPOTENCY_KEY_REQUIRED
+      });
+    }
+
+    if (!productVariantId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Thiếu sản phẩm.'
+      });
+    }
+
+    if (!Number.isInteger(Number(quantity)) || Number(quantity) <= 0) {
+      return res.status(400).json({
+        success: false,
+        message:
+          INVENTORY_MESSAGES.INVALID_QUANTITY
+      });
+    }
+
+    if (typeof note !== 'string' || !note.trim()) {
+      return res.status(400).json({
+        success: false,
+        message:
+          INVENTORY_MESSAGES.NOTE_REQUIRED
+      });
+    }
+
+    next();
+  },
+
   validateAdjustment(req, res, next) {
     const {
       productVariantId,

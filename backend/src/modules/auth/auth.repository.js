@@ -1,6 +1,23 @@
 const prisma = require('../../config/database');
 
 const authRepository = {
+  findPermissionsByRole: async roleName => {
+    const role = await prisma.role.findUnique({
+      where: { name: roleName },
+      include: {
+        permissions: {
+          include: {
+            permission: true
+          }
+        }
+      }
+    });
+
+    return role
+      ? role.permissions.map(item => item.permission.code)
+      : [];
+  },
+
   findUserByEmailOrPhone: async (loginKey) => {
     return await prisma.user.findFirst({
       where: {
