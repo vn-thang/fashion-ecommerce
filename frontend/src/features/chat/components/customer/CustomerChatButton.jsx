@@ -98,12 +98,10 @@ const CustomerChatButton = ({
           <div
             className="
               flex h-full w-full items-center justify-center
-              bg-indigo-100
-              text-sm font-bold
-              text-indigo-600
+              bg-gray-100 text-xl
             "
           >
-            {storeName.trim().charAt(0).toUpperCase()}
+            🛍️
           </div>
         )}
       </div>

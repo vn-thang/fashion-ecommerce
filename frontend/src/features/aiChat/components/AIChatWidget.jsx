@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bot,
@@ -186,7 +186,7 @@ const AssistantFeedback = ({ conversationId, message }) => {
   );
 };
 
-const AIChatPanel = () => {
+const AIChatPanel = ({ isAuthenticated, store }) => {
   const {
     openChat,
     closeChat,
@@ -200,8 +200,20 @@ const AIChatPanel = () => {
   const [sending, setSending] = useState(false);
   const [handoffLoading, setHandoffLoading] = useState(false);
   const [error, setError] = useState('');
+  const messagesContainerRef = useRef(null);
 
   useEffect(() => {
+    if (!isOpen || mode !== 'ai') return;
+
+    const container = messagesContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [isOpen, mode, messages, loading, sending]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+
     let cancelled = false;
 
     const loadChat = async () => {
@@ -241,9 +253,10 @@ const AIChatPanel = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isAuthenticated]);
 
   const startNewConversation = async () => {
+    if (!isAuthenticated) return;
     setError('');
     setLoading(true);
 
@@ -262,7 +275,7 @@ const AIChatPanel = () => {
   };
 
   const requestHumanHandoff = async () => {
-    if (!conversation || handoffLoading) return;
+    if (!isAuthenticated || !conversation || handoffLoading) return;
 
     setHandoffLoading(true);
     setError('');
@@ -294,7 +307,7 @@ const AIChatPanel = () => {
     event.preventDefault();
     const content = draft.trim();
 
-    if (!content || sending || !conversation) return;
+    if (!isAuthenticated || !content || sending || !conversation) return;
 
     setSending(true);
     setError('');
@@ -343,26 +356,36 @@ const AIChatPanel = () => {
           <header className="flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-3">
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
-                <Bot size={19} />
+                {store?.logoUrl ? (
+                  <img
+                    src={store.logoUrl}
+                    alt={store.storeName || 'FashionHub'}
+                    className="h-full w-full rounded-full object-cover"
+                  />
+                ) : (
+                  <Bot size={19} />
+                )}
               </span>
               <div>
                 <h2 className="text-sm font-bold text-gray-800">
-                  Trợ lý mua sắm FashionHub
+                  Trợ lý mua sắm {store?.storeName || 'FashionHub'}
                 </h2>
                
               </div>
             </div>
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={startNewConversation}
-                disabled={loading || sending}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-50"
-                aria-label="Bắt đầu cuộc trò chuyện mới"
-                title="Cuộc trò chuyện mới"
-              >
-                <Plus size={18} />
-              </button>
+              {isAuthenticated && (
+                <button
+                  type="button"
+                  onClick={startNewConversation}
+                  disabled={loading || sending}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-50"
+                  aria-label="Bắt đầu cuộc trò chuyện mới"
+                  title="Cuộc trò chuyện mới"
+                >
+                  <Plus size={18} />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={closeChat}
@@ -374,7 +397,45 @@ const AIChatPanel = () => {
             </div>
           </header>
 
-          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4">
+          <div
+            ref={messagesContainerRef}
+            className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4"
+          >
+            {!isAuthenticated ? (
+              <div className="flex items-start gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-100 text-indigo-600">
+                  {store?.logoUrl ? (
+                    <img
+                      src={store.logoUrl}
+                      alt={store.storeName || 'FashionHub'}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <Bot size={15} />
+                  )}
+                </span>
+                <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-gray-100 bg-white px-3 py-2.5 text-xs leading-5 text-gray-800">
+                  <p>
+                    Vui lòng đăng nhập để tiếp tục nhận tư vấn và hỗ trợ từ FashionHub.
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <Link
+                      to="/login"
+                      className="flex-1 rounded-lg bg-indigo-600 px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-indigo-700"
+                    >
+                      Đăng nhập
+                    </Link>
+                    <Link
+                      to="/register"
+                      className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-center text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
+                    >
+                      Đăng ký
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
             {loading && messages.length === 0 && (
               <div className="flex h-full items-center justify-center text-xs text-gray-500">
                 <LoaderCircle className="mr-2 animate-spin" size={16} />
@@ -467,70 +528,104 @@ const AIChatPanel = () => {
                 </div>
               </div>
             )}
+              </>
+            )}
           </div>
 
-          {error && (
+          {isAuthenticated && error && (
             <p className="shrink-0 border-t border-red-100 bg-red-50 px-4 py-2 text-xs text-red-700">
               {error}
             </p>
           )}
 
-          <form
-            onSubmit={sendMessage}
-            className="flex shrink-0 items-end gap-2 border-t border-gray-100 bg-white p-3"
-          >
-            <textarea
-              value={draft}
-              onChange={event => setDraft(event.target.value)}
-              onKeyDown={event => {
-                if (event.key === 'Enter' && !event.shiftKey) {
-                  event.preventDefault();
-                  sendMessage(event);
-                }
-              }}
-              maxLength={2000}
-              rows={1}
-              disabled={sending || loading || !conversation}
-              placeholder="Nhập tin nhắn..."
-              className="max-h-24 min-h-10 flex-1 resize-y rounded-xl border border-gray-200 px-3 py-2.5 text-xs outline-none focus:border-indigo-400 disabled:bg-gray-50"
-            />
-            <button
-              type="submit"
-              disabled={!draft.trim() || sending || loading || !conversation}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Gửi tin nhắn"
-            >
-              {sending ? (
-                <LoaderCircle className="animate-spin" size={17} />
-              ) : (
+          {!isAuthenticated && (
+            <div className="flex shrink-0 items-end gap-2 border-t border-gray-100 bg-white p-3">
+              <textarea
+                disabled
+                aria-label="Đăng nhập để gửi tin nhắn"
+                placeholder="Đăng nhập để gửi tin nhắn..."
+                rows={1}
+                className="max-h-24 min-h-10 flex-1 resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs text-gray-400"
+              />
+              <button
+                type="button"
+                disabled
+                aria-label="Đăng nhập để gửi tin nhắn"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white opacity-50"
+              >
                 <Send size={17} />
-              )}
-            </button>
-          </form>
-          <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-2">
-           
-            <button
-              type="button"
-              onClick={requestHumanHandoff}
-              disabled={!conversation || loading || handoffLoading}
-              className="ml-auto shrink-0 text-[10px] font-semibold text-indigo-600 hover:underline disabled:opacity-50"
-            >
-              {handoffLoading ? 'Đang chuyển...' : 'Chat với nhân viên'}
-            </button>
-          </div>
+              </button>
+            </div>
+          )}
+
+          {isAuthenticated && (
+            <>
+              <form
+                onSubmit={sendMessage}
+                className="flex shrink-0 items-end gap-2 border-t border-gray-100 bg-white p-3"
+              >
+                <textarea
+                  value={draft}
+                  onChange={event => setDraft(event.target.value)}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                      event.preventDefault();
+                      sendMessage(event);
+                    }
+                  }}
+                  maxLength={2000}
+                  rows={1}
+                  disabled={sending || loading || !conversation}
+                  placeholder="Nhập tin nhắn..."
+                  className="max-h-24 min-h-10 flex-1 resize-y rounded-xl border border-gray-200 px-3 py-2.5 text-xs outline-none focus:border-indigo-400 disabled:bg-gray-50"
+                />
+                <button
+                  type="submit"
+                  disabled={!draft.trim() || sending || loading || !conversation}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-label="Gửi tin nhắn"
+                >
+                  {sending ? (
+                    <LoaderCircle className="animate-spin" size={17} />
+                  ) : (
+                    <Send size={17} />
+                  )}
+                </button>
+              </form>
+              <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-2">
+                <button
+                  type="button"
+                  onClick={requestHumanHandoff}
+                  disabled={!conversation || loading || handoffLoading}
+                  className="ml-auto shrink-0 text-[10px] font-semibold text-indigo-600 hover:underline disabled:opacity-50"
+                >
+                  {handoffLoading ? 'Đang chuyển...' : 'Chat với nhân viên'}
+                </button>
+              </div>
+            </>
+          )}
         </section>
     </div>
   );
 };
 
-const AIChatWidget = () => {
+const AIChatWidget = ({ store }) => {
   const { user } = useAuth();
+  const isAuthenticatedCustomer =
+    Boolean(user?.id) &&
+    String(user?.role).toLowerCase() === 'customer';
 
-  if (String(user?.role).toLowerCase() !== 'customer') {
+  if (user && !isAuthenticatedCustomer) {
     return null;
   }
 
-  return <AIChatPanel key={user.id} />;
+  return (
+    <AIChatPanel
+      key={user?.id || 'guest'}
+      isAuthenticated={isAuthenticatedCustomer}
+      store={store}
+    />
+  );
 };
 
 export default AIChatWidget;
