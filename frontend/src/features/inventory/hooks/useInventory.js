@@ -41,8 +41,11 @@ export const useInventory = () => {
     note: ''
   });
 
-const fetchTransactions = async (customFilters = filters) => {
-  setLoading(true);
+const fetchTransactions = async (
+  customFilters = filters,
+  { showLoading = true } = {}
+) => {
+  if (showLoading) setLoading(true);
 
   try {
     const res = await inventoryApi.getTransactions(customFilters);
@@ -53,7 +56,7 @@ const fetchTransactions = async (customFilters = filters) => {
     console.error(error);
     toast.error('Không thể tải lịch sử kho.');
   } finally {
-    setLoading(false);
+    if (showLoading) setLoading(false);
   }
 };
 

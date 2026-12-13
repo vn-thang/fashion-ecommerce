@@ -21,7 +21,8 @@ const AI_TOOLS = {
           },
           categoryName: {
             type: 'STRING',
-            description: 'Tên danh mục theo yêu cầu khách'
+            description:
+              'Tên danh mục theo yêu cầu khách; nếu khách nêu giới tính, dùng danh mục gốc Thời trang nữ hoặc Thời trang nam'
           },
           brandName: {
             type: 'STRING',
@@ -102,6 +103,7 @@ const AI_TOOLS = {
 const SYSTEM_INSTRUCTION = [
   'Bạn là trợ lý mua sắm của FashionHub. Trả lời bằng tiếng Việt, ngắn gọn, thân thiện.',
   'Với tìm kiếm sản phẩm, hãy dùng search_products và chỉ nêu dữ liệu trong kết quả tool.',
+  'Nếu khách yêu cầu sản phẩm cho nữ hoặc nam, chỉ tìm trong danh mục gốc tương ứng "Thời trang nữ" hoặc "Thời trang nam". Không gợi ý sản phẩm giới tính khác; nếu danh mục không có kết quả thì nói rõ chưa tìm thấy, không bỏ bộ lọc để lấy sản phẩm khác giới.',
   'Nếu tool search_products trả sản phẩm, giao diện sẽ hiển thị thẻ sản phẩm chi tiết. Không lặp lại danh sách tên, mô tả, thương hiệu hoặc giá trong đoạn văn. Có thể trả lời ngắn gọn câu hỏi cụ thể của khách dựa trên dữ liệu sản phẩm.',
   'Khi khách mô tả dịp mặc hoặc phong cách (ví dụ dự tiệc, công sở, dạo phố), hãy hiểu đó là ý định tư vấn chứ không phải từ khóa bắt buộc trong tên sản phẩm. Tìm và đề xuất nhiều lựa chọn phù hợp cùng loại, ưu tiên mẫu khớp nhất rồi các mẫu liên quan; giải thích ngắn lý do phù hợp dựa trên tên/mô tả. Không nới lỏng điều kiện rõ ràng về giá, màu, size hoặc thương hiệu.',
   'Khi khách hỏi phối đồ hoặc tìm sản phẩm đi cùng món đã chọn, hãy giữ món/loại sản phẩm làm trọng tâm, tìm các danh mục bổ trợ phù hợp bằng search_products và chỉ gợi ý món còn hàng. Mỗi lần tìm phải có tiêu chí rõ ràng; không đoán tồn kho hoặc giá.',

@@ -9,6 +9,15 @@ const EXPLICIT_SIZE_RANGE_PATTERN =
 const PRODUCT_COMPARISON_PATTERN =
   /so sánh|điểm khác biệt|khác nhau|nên chọn mẫu nào|nên chọn cái nào/i;
 const DRESS_CATEGORY_PATTERN = /\b(vay|dam|dress|skirt)\b/;
+const AUDIENCE_CATEGORY_NAMES = new Set([
+  'Thời trang nam',
+  'Thời trang nữ'
+]);
+const GENDER_SEARCH_TERMS = new Set([
+  'nam', 'nu', 'dan', 'ong', 'phu', 'gioi', 'con', 'gai', 'trai',
+  'men', 'man', 'male', 'women', 'woman', 'female', 'girl', 'girls',
+  'boy', 'boys', 'cho', 'danh', 'hop', 'voi'
+]);
 const DRESS_CATEGORY_TERMS = new Set([
   'vay', 'dam', 'dress', 'skirt', 'gown', 'chan'
 ]);
@@ -178,6 +187,49 @@ const normalizeForSearch = value =>
     .replace(/đ/gi, 'd')
     .toLowerCase();
 
+const getRequestedAudienceCategory = message => {
+  const normalizedMessage = normalizeForSearch(message).replace(
+    /\bnam\s+(?:nay|ngoai|sau)\b/g,
+    ' '
+  );
+  const femaleIntent =
+    /\b(?:ao|quan|do|giay|dep|tui|trang phuc|thoi trang|san pham)\s+nu\b|\b(?:cho|danh cho|phu hop voi)\s+(?:phu )?nu\b|\b(?:phu nu|con gai|nu gioi|women|woman|female|girls?)\b/.test(
+      normalizedMessage
+    );
+  const maleIntent =
+    /\b(?:ao|quan|do|giay|dep|tui|trang phuc|thoi trang|san pham)\s+nam\b|\b(?:cho|danh cho|phu hop voi)\s+nam\b|\b(?:nam gioi|dan ong|con trai|men|man|male|boys?)\b/.test(
+      normalizedMessage
+    );
+
+  if (femaleIntent === maleIntent) return null;
+  return femaleIntent ? 'Thời trang nữ' : 'Thời trang nam';
+};
+
+const removeAudienceTermsFromSearch = search => {
+  if (!search) return search;
+
+  const terms = search.trim().split(/\s+/);
+  const hasAudienceTerm = terms.some(term =>
+    GENDER_SEARCH_TERMS.has(
+      normalizeForSearch(term).replace(/[^\p{L}\p{N}]/gu, '')
+    )
+  );
+  if (!hasAudienceTerm) return search;
+
+  const filteredTerms = terms.filter(
+    term =>
+      !GENDER_SEARCH_TERMS.has(
+        normalizeForSearch(term).replace(/[^\p{L}\p{N}]/gu, '')
+      )
+  );
+  const remainingTerms = filteredTerms.map(normalizeForSearch);
+  const onlyGenericClothingTerms = remainingTerms.every(term =>
+    ['ao', 'quan', 'do', 'trang', 'thoi', 'san', 'pham'].includes(term)
+  );
+
+  return onlyGenericClothingTerms ? undefined : filteredTerms.join(' ');
+};
+
 const normalizeSearchArguments = args => {
   if (!args || typeof args !== 'object' || Array.isArray(args)) {
     return null;
@@ -297,7 +349,9 @@ const getDressSearchPlans = (filters, messageContext = '') => {
 
   const categoryFilters = {
     ...filters,
-    categoryName: 'Váy & Đầm'
+    categoryName: AUDIENCE_CATEGORY_NAMES.has(filters.categoryName)
+      ? filters.categoryName
+      : 'Váy & Đầm'
   };
   const broadSearch = String(filters.search || '')
     .trim()
@@ -483,8 +537,16 @@ const mapProductDetails = product => {
 };
 const createProductTools = ({ catalogService, createError }) => {
   const searchProducts = async (args, messageContext = '') => {
-    const filters = normalizeSearchArguments(args || {});
-    if (!filters) return [];
+    const parsedFilters = normalizeSearchArguments(args || {});
+    if (!parsedFilters) return [];
+    const audienceCategory = getRequestedAudienceCategory(messageContext);
+    const filters = audienceCategory
+      ? {
+          ...parsedFilters,
+          categoryName: audienceCategory,
+          search: removeAudienceTermsFromSearch(parsedFilters.search)
+        }
+      : parsedFilters;
 
     try {
       const plans = getDressSearchPlans(filters, messageContext);

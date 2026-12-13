@@ -124,7 +124,7 @@ const InventoryPage = () => {
         isOpen={excelMode !== null}
         mode={excelMode}
         onClose={() => setExcelMode(null)}
-        onCommitted={() => fetchTransactions(filters)}
+        onCommitted={() => fetchTransactions(filters, { showLoading: false })}
       />
 
       <InventoryDetailModal

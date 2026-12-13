@@ -376,6 +376,82 @@ test('product tool queries only in-stock items and returns safe product cards', 
   assert.doesNotMatch(result.assistantMessage.content, /Áo sơ mi trắng/);
 });
 
+test('female product requests stay in the women category even if the model asks for mens shirts', async () => {
+  const { service, calls } = createHarness({
+    modelReply: {
+      invokeSearch: true,
+      searchArgs: {
+        search: 'áo sơ mi nam',
+        categoryName: 'Áo sơ mi nam'
+      },
+      text: 'Mình tìm thấy một mẫu áo phù hợp.'
+    },
+    catalogResultsForQuery: query => [
+      {
+        id: query.categoryName === 'Thời trang nữ' ? 'shirt-women' : 'shirt-men',
+        name: query.categoryName === 'Thời trang nữ'
+          ? 'Áo sơ mi nữ'
+          : 'Áo sơ mi nam',
+        slug: 'shirt',
+        category: { name: 'Áo sơ mi' },
+        variants: [{ color: 'Trắng', size: 'M', stockQuantity: 2 }]
+      }
+    ]
+  });
+
+  const result = await service.sendMessage({
+    userId: 'user-1',
+    conversationId: 'conversation-1',
+    content: 'Tìm áo sơ mi cho nữ'
+  });
+
+  assert.equal(calls.catalogQuery.categoryName, 'Thời trang nữ');
+  assert.equal(calls.catalogQuery.search, 'áo sơ mi');
+  assert.deepEqual(
+    result.assistantMessage.products.map(product => product.name),
+    ['Áo sơ mi nữ']
+  );
+});
+
+test('occasion search broadening preserves an explicitly requested gender category', async () => {
+  const { service, calls } = createHarness({
+    modelReply: {
+      invokeSearch: true,
+      searchArgs: {
+        search: 'đầm dự tiệc nữ',
+        categoryName: 'Váy & Đầm'
+      },
+      text: 'Mình tìm thấy một mẫu phù hợp.'
+    },
+    catalogResultsForQuery: query => [
+      {
+        id: query.categoryName === 'Thời trang nữ' ? 'dress-women' : 'dress-men',
+        name: query.categoryName === 'Thời trang nữ'
+          ? 'Đầm dự tiệc nữ'
+          : 'Đầm dự tiệc nam',
+        slug: 'dress',
+        category: { name: 'Đầm' },
+        variants: [{ color: 'Đen', size: 'M', stockQuantity: 2 }]
+      }
+    ]
+  });
+
+  const result = await service.sendMessage({
+    userId: 'user-1',
+    conversationId: 'conversation-1',
+    content: 'Tìm đầm dự tiệc cho nữ'
+  });
+
+  assert.equal(calls.catalogQueries.length, 2);
+  assert.ok(calls.catalogQueries.every(
+    query => query.categoryName === 'Thời trang nữ'
+  ));
+  assert.deepEqual(
+    result.assistantMessage.products.map(product => product.name),
+    ['Đầm dự tiệc nữ']
+  );
+});
+
 test('product search does not query the catalog without a valid filter', async () => {
   const { service, calls } = createHarness({
     modelReply: {
