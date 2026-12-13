@@ -54,6 +54,15 @@ findAllProductsAdminPaginated: async ({
     return await prisma.product.findUnique({ where: { slug } });
   },
 
+  findByProductCode: async (productCode, excludeId) => {
+    return await prisma.product.findFirst({
+      where: {
+        productCode,
+        ...(excludeId && { id: { not: excludeId } })
+      }
+    });
+  },
+
   findActiveCategoryIdsByName: async name => {
     const exactMatches = await prisma.category.findMany({
       where: {

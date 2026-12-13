@@ -658,6 +658,37 @@ test('body-weight size advice follows explicit product description and omits rep
   assert.match(result.assistantMessage.content, /Đầm Linen/);
 });
 
+test('body-height size advice follows explicit height ranges in product descriptions', async () => {
+  const { service } = createHarness({
+    modelReply: {
+      invokeSearch: true,
+      searchArgs: { search: 'váy chữ A' },
+      text: 'Theo mô tả, size S phù hợp chiều cao 150–158cm; bạn có thể tham khảo size này.'
+    },
+    catalogProducts: [{
+      id: 'dress-height-size',
+      name: 'Đầm chữ A',
+      slug: 'dam-chu-a',
+      description: 'Size S phù hợp chiều cao 150–158cm.',
+      variants: [{
+        color: 'Xanh',
+        size: 'S',
+        price: 500000,
+        stockQuantity: 3
+      }]
+    }]
+  });
+
+  const result = await service.sendMessage({
+    userId: 'user-1',
+    conversationId: 'conversation-1',
+    content: 'Tôi cao 155cm thì chọn size nào?'
+  });
+
+  assert.match(result.assistantMessage.content, /size S phù hợp chiều cao 150–158cm/);
+  assert.doesNotMatch(result.assistantMessage.content, /mô tả chưa có khoảng cân nặng theo size/);
+});
+
 test('AI does not recommend a size by weight when product descriptions lack a size range', async () => {
   const { service } = createHarness({
     modelReply: {

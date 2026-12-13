@@ -44,6 +44,41 @@ const createInventoryAuditLog = async ({
   });
 };
 
+const buildVariantSearchWhere = keyword => {
+  const search = String(keyword || '').trim();
+  if (!search) return {};
+
+  const keywords = search.split(/\s+/).filter(Boolean);
+  return {
+    OR: [
+      {
+        sku: {
+          contains: search,
+          mode: 'insensitive'
+        }
+      },
+      {
+        product: {
+          productCode: {
+            contains: search,
+            mode: 'insensitive'
+          }
+        }
+      },
+      {
+        product: {
+          AND: keywords.map(word => ({
+            name: {
+              contains: word,
+              mode: 'insensitive'
+            }
+          }))
+        }
+      }
+    ]
+  };
+};
+
 const inventoryService = {
   importStock: async (data, userId) => {
     const quantity = Number(data.quantity);
@@ -214,37 +249,32 @@ getVariants: async keyword => {
   if (!keyword || !keyword.trim()) {
     return [];
   }
-
-  const keywords = keyword
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  const where = {
-    OR: [
-      {
-        sku: {
-          contains: keyword.trim(),
-          mode: 'insensitive'
-        }
-      },
-      {
-        product: {
-          AND: keywords.map(word => ({
-            name: {
-              contains: word,
-              mode: 'insensitive'
-            }
-          }))
-        }
-      }
-    ]
-  };
-
   return inventoryRepository.findVariants({
-    where,
+    where: buildVariantSearchWhere(keyword),
     take: 30
   });
+},
+
+getExportVariants: async query => {
+  const { page: requestedPage, limit: requestedLimit } =
+    paginationHelper.getPagination(query.page, query.limit, 25);
+  const page = requestedPage;
+  const limit = Math.min(requestedLimit, 50);
+  const skip = (page - 1) * limit;
+  const where = buildVariantSearchWhere(query.keyword);
+  const [variants, totalItems] = await Promise.all([
+    inventoryRepository.findVariants({ where, skip, take: limit }),
+    inventoryRepository.countVariants({ where })
+  ]);
+
+  return {
+    variants,
+    pagination: paginationHelper.getPaginationMetadata(
+      totalItems,
+      page,
+      limit
+    )
+  };
 },
 };
 

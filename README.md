@@ -7,7 +7,7 @@ FashionHub là website thương mại điện tử thời trang, gồm cửa hà
 - Khách hàng có thể duyệt sản phẩm, quản lý giỏ hàng và địa chỉ, thanh toán VNPay, theo dõi đơn hàng, yêu cầu đổi trả và gửi đánh giá.
 - Đăng ký, xác thực email, quản lý hồ sơ và đổi mật khẩu.
 - Admin quản lý cửa hàng, sản phẩm, danh mục, thương hiệu, đơn hàng, thanh toán, người dùng, đổi trả và đánh giá; Staff được cấp quyền theo chức năng.
-- Quản lý kho gồm nhập hàng, xuất hàng, điều chỉnh tồn và xem lịch sử giao dịch.
+- Quản lý kho hỗ trợ nhập/xuất hàng loạt bằng Excel, điều chỉnh tồn và xem lịch sử giao dịch.
 - Dashboard vận hành và Audit Log hỗ trợ theo dõi tình hình hoạt động, tồn kho và thao tác của nhân viên.
 - RBAC cho Admin, Staff và Customer; quyền của Staff và Customer có thể cấu hình theo chức năng.
 - Mã giảm giá, Flash Sale, thông báo cho khách hàng và nhân viên theo quyền xử lý, cùng chat realtime hỗ trợ khách hàng.
@@ -118,6 +118,14 @@ docker compose down
 ```
 
 Những lần chạy tiếp theo, dùng `docker compose up -d` tại thư mục gốc và chạy `npm run dev` trong `frontend`. Migration chỉ cần chạy lại khi có migration mới.
+
+## Nhập và xuất kho bằng Excel
+
+Trong Admin → Quản lý kho:
+
+- **Nhập Excel**: tải file mẫu, mỗi dòng là một SKU/biến thể. SKU đã có chỉ được cộng tồn; SKU mới có thể tạo biến thể hoặc sản phẩm mới.
+- **Xuất Excel**: xem danh sách SKU/biến thể có sẵn theo từng trang, tích chọn các dòng cần xuất (có thể lọc/tìm nếu muốn), rồi tải file chỉ chứa các SKU đã chọn cùng thông tin sản phẩm và tồn hiện tại.
+- **Tải báo cáo Excel** tải tồn kho hiện tại để đối soát, không làm thay đổi số lượng.
 
 ## Kiểm tra frontend
 

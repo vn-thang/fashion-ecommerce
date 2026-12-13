@@ -327,10 +327,12 @@ findTransactions: async ({
 
 findVariants: async ({
   where,
+  skip = 0,
   take = 20
 }) => {
   return await prisma.productVariant.findMany({
     where,
+    skip,
     take,
     orderBy: [
       {
@@ -357,11 +359,16 @@ findVariants: async ({
         select: {
           id: true,
           name: true,
+          productCode: true,
           thumbnailUrl: true
         }
       }
     }
   });
+},
+
+countVariants: async ({ where }) => {
+  return prisma.productVariant.count({ where });
 },
 
   createAuditLog: async data => {

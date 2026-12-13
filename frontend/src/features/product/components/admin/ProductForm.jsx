@@ -61,6 +61,20 @@ const ProductForm = ({ form, setForm, categories = [], brands = [], isEditing })
   return (
     <div className="space-y-5 py-2">
       <Input
+        id="product-code"
+        label="Mã sản phẩm (dùng khi nhập Excel)"
+        placeholder="Ví dụ: AO001"
+        maxLength={100}
+        value={form.productCode || ''}
+        onChange={event =>
+          setForm({ ...form, productCode: event.target.value })
+        }
+      />
+      <p className="-mt-3 text-[11px] leading-4 text-gray-500">
+        Dùng cùng một mã để gom các màu và size của một sản phẩm khi nhập kho bằng Excel.
+      </p>
+
+      <Input
         id="product-name"
         label="Tên sản phẩm"
         placeholder="Nhập tên sản phẩm..."

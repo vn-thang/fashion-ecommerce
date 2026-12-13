@@ -4,9 +4,11 @@ const InventoryHeader = ({
   onImport,
   onExport,
   onAdjustment,
+  onStockReport,
   canImport,
   canExport,
-  canAdjust
+  canAdjust,
+  canRead
 }) => {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -16,11 +18,24 @@ const InventoryHeader = ({
         </h1>
 
         <p className="text-sm text-gray-500 mt-1">
-          Quản lý nhập kho, điều chỉnh tồn kho và theo dõi lịch sử giao dịch.
+          Nhập, xuất kho, điều chỉnh tồn kho và theo dõi lịch sử giao dịch.
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="outline"
+          onClick={onStockReport}
+          disabled={!canRead}
+          title={
+            canRead
+              ? undefined
+              : 'Bạn không có quyền xem tồn kho'
+          }
+        >
+          Tải báo cáo Excel
+        </Button>
+
         <Button
           variant="outline"
           onClick={onAdjustment}
@@ -44,19 +59,15 @@ const InventoryHeader = ({
               : 'Bạn không có quyền xuất kho'
           }
         >
-          Xuất kho
+          Xuất Excel
         </Button>
 
         <Button
           onClick={onImport}
           disabled={!canImport}
-          title={
-            canImport
-              ? undefined
-              : 'Bạn không có quyền nhập kho'
-          }
+          title={canImport ? undefined : 'Bạn không có quyền nhập kho'}
         >
-          Nhập kho
+          Nhập Excel
         </Button>
       </div>
     </div>

@@ -10,6 +10,7 @@ import {
 } from '../utils/sizeChart';
 
 const initialFormState = {
+  productCode: '',
   name: '',
   description: '',
   sizeChart: [],
@@ -127,6 +128,7 @@ export const useProductAdmin = () => {
     const formData = new FormData();
 
     formData.append('name', form.name);
+    formData.append('productCode', form.productCode || '');
     formData.append('categoryId', form.categoryId);
     formData.append('brandId', form.brandId);
     formData.append('status', form.status);
@@ -276,6 +278,7 @@ export const useProductAdmin = () => {
   const openEditModal = item => {
     setEditing(item);
     setForm({
+      productCode: item.productCode || '',
       name: item.name,
       description: item.description || '',
       sizeChart: sizeChartToRows(item.sizeChart),

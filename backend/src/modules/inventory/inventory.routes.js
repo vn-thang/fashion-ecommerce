@@ -3,6 +3,7 @@ const router = express.Router();
 
 const inventoryController = require('./inventory.controller');
 const inventoryValidation = require('./inventory.validation');
+const excelUpload = require('./inventory.excel.middleware');
 
 const authenticate = require('../../middlewares/auth.middleware');
 const authorize = require('../../middlewares/role.middleware');
@@ -18,8 +19,60 @@ router.get(
 
 router.get(
   '/variants',
-  authorizePermission('inventory.read'),
+  authorizePermission('inventory.read', 'inventory.export'),
   inventoryController.getVariants
+);
+
+router.get(
+  '/excel/export-variants',
+  authorizePermission('inventory.export'),
+  inventoryController.getExportVariants
+);
+
+router.get(
+  '/excel/import-template',
+  authorizePermission('inventory.import'),
+  inventoryController.downloadImportTemplate
+);
+
+router.post(
+  '/excel/export-template',
+  authorizePermission('inventory.export'),
+  inventoryController.downloadExportTemplate
+);
+
+router.get(
+  '/excel/stock-report',
+  authorizePermission('inventory.read'),
+  inventoryController.downloadStockReport
+);
+
+router.post(
+  '/excel/import/preview',
+  authorizePermission('inventory.import'),
+  excelUpload,
+  inventoryController.previewExcelImport
+);
+
+router.post(
+  '/excel/import/commit',
+  authorizePermission('inventory.import'),
+  excelUpload,
+  inventoryController.commitExcelImport
+);
+
+router.post(
+  '/excel/export/preview',
+  authorizePermission('inventory.export'),
+  excelUpload,
+  inventoryController.previewExcelExport
+);
+
+router.post(
+  '/excel/export/commit',
+  authorizePermission('inventory.export'),
+  excelUpload,
+  inventoryController.commitExcelExport
 );
 
 router.get(

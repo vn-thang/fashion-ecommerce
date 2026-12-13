@@ -1,15 +1,31 @@
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+
 import InventoryHeader from '../../components/admin/InventoryHeader';
 import InventoryFilter from '../../components/admin/InventoryFilter';
 import InventoryTable from '../../components/admin/InventoryTable';
-import InventoryImportModal from '../../components/admin/InventoryImportModal';
 import InventoryAdjustmentModal from '../../components/admin/InventoryAdjustmentModal';
 import InventoryDetailModal from '../../components/admin/InventoryDetailModal';
+import InventoryExcelModal from '../../components/admin/InventoryExcelModal';
 
 import { useInventory } from '../../hooks/useInventory';
 import { useAuth } from '../../../auth/store/authContext';
+import { inventoryApi } from '../../api/inventoryApi';
+
+const downloadWorkbook = (blob, filename) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 const InventoryPage = () => {
   const { hasPermission } = useAuth();
+  const [excelMode, setExcelMode] = useState(null);
   const {
     loading,
     saving,
@@ -25,8 +41,6 @@ const InventoryPage = () => {
 
     selectedTransaction,
 
-    isImportOpen,
-    isExportOpen,
     isAdjustmentOpen,
     isDetailOpen,
 
@@ -37,20 +51,15 @@ const InventoryPage = () => {
     handleFilterChange,
 
     fetchTransactionDetail,
+    fetchTransactions,
 
     searchTransactions,
     changePage,
 
-    importStock,
-    exportStock,
     adjustStock,
 
-    openImport,
-    openExport,
     openAdjustment,
 
-    closeImport,
-    closeExport,
     closeAdjustment
   } = useInventory();
 
@@ -66,12 +75,21 @@ const InventoryPage = () => {
     <div className="space-y-6 max-w-7xl mx-auto animate-fadeIn">
 
       <InventoryHeader
-        onImport={openImport}
-        onExport={openExport}
+        onImport={() => setExcelMode('import')}
+        onExport={() => setExcelMode('export')}
         onAdjustment={openAdjustment}
+        onStockReport={async () => {
+          try {
+            const workbook = await inventoryApi.downloadStockReport();
+            downloadWorkbook(workbook, 'fashionhub-ton-kho.xlsx');
+          } catch (error) {
+            toast.error(error.response?.data?.message || 'Không tải được báo cáo tồn kho.');
+          }
+        }}
         canImport={hasPermission('inventory.import')}
         canExport={hasPermission('inventory.export')}
         canAdjust={hasPermission('inventory.adjust')}
+        canRead={hasPermission('inventory.read')}
       />
 
       <InventoryFilter
@@ -85,19 +103,6 @@ const InventoryPage = () => {
         pagination={pagination}
         onPageChange={changePage}
         onViewDetail={fetchTransactionDetail}
-      />
-
-      <InventoryImportModal
-        isOpen={isImportOpen}
-        onClose={closeImport}
-        form={form}
-        variants={variants}
-        loadingVariants={loadingVariants}
-        keyword={variantKeyword}
-        onKeywordChange={setVariantKeyword}
-        handleChange={handleChange}
-        onSubmit={importStock}
-        saving={saving}
       />
 
       <InventoryAdjustmentModal
@@ -114,18 +119,12 @@ const InventoryPage = () => {
         saving={saving}
       />
 
-      <InventoryAdjustmentModal
-        mode="export"
-        isOpen={isExportOpen}
-        onClose={closeExport}
-        form={form}
-        variants={variants}
-        loadingVariants={loadingVariants}
-        keyword={variantKeyword}
-        onKeywordChange={setVariantKeyword}
-        handleChange={handleChange}
-        onSubmit={exportStock}
-        saving={saving}
+      <InventoryExcelModal
+        key={excelMode || 'closed'}
+        isOpen={excelMode !== null}
+        mode={excelMode}
+        onClose={() => setExcelMode(null)}
+        onCommitted={() => fetchTransactions(filters)}
       />
 
       <InventoryDetailModal

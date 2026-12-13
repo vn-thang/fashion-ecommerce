@@ -12,6 +12,7 @@ const productService = {
     const {
       categoryId,
       brandId,
+      productCode,
       name,
       description,
       sizeChart,
@@ -30,10 +31,27 @@ const productService = {
       throw new Error(MESSAGES.SLUG_EXISTED);
     }
 
+    if (productCode && typeof productCode !== 'string') {
+      throw new Error('Mã sản phẩm không hợp lệ.');
+    }
+    const normalizedProductCode = productCode?.trim().toUpperCase() || null;
+    if (normalizedProductCode?.length > 100) {
+      throw new Error('Mã sản phẩm không được dài quá 100 ký tự.');
+    }
+    if (normalizedProductCode) {
+      const existingCode = await productRepository.findByProductCode(
+        normalizedProductCode
+      );
+      if (existingCode) {
+        throw new Error('Mã sản phẩm đã tồn tại.');
+      }
+    }
+
     const parsedSizeChart = parseSizeChart(sizeChart);
     const product = await productRepository.createProduct({
       categoryId,
       brandId,
+      productCode: normalizedProductCode,
       name,
       slug,
       description,
@@ -240,6 +258,7 @@ getProductById: async id => {
       name,
       categoryId,
       brandId,
+      productCode,
       description,
       sizeChart,
       status
@@ -261,6 +280,27 @@ getProductById: async id => {
       }),
       status
     };
+
+    if (productCode !== undefined) {
+      if (productCode && typeof productCode !== 'string') {
+        throw new Error('Mã sản phẩm không hợp lệ.');
+      }
+      const normalizedProductCode =
+        productCode?.trim().toUpperCase() || null;
+      if (normalizedProductCode?.length > 100) {
+        throw new Error('Mã sản phẩm không được dài quá 100 ký tự.');
+      }
+      if (normalizedProductCode) {
+        const existingCode = await productRepository.findByProductCode(
+          normalizedProductCode,
+          id
+        );
+        if (existingCode) {
+          throw new Error('Mã sản phẩm đã tồn tại.');
+        }
+      }
+      dataToUpdate.productCode = normalizedProductCode;
+    }
 
     if (name) {
       const slug = slugify(name, {

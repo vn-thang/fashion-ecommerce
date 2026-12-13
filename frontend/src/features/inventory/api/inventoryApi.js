@@ -19,6 +19,12 @@ export const inventoryApi = {
     });
   },
 
+  getExportVariants: async params => {
+    return axiosInstance.get('/admin/inventory/excel/export-variants', {
+      params
+    });
+  },
+
   importStock: async data => {
     return await axiosInstance.post('/admin/inventory/import', data);
   },
@@ -29,5 +35,44 @@ export const inventoryApi = {
 
   adjustStock: async data => {
     return await axiosInstance.post('/admin/inventory/adjust', data);
+  },
+
+  downloadExcelTemplate: async (operation, variantIds = []) => {
+    if (operation === 'import') {
+      return axiosInstance.get('/admin/inventory/excel/import-template', {
+        responseType: 'blob'
+      });
+    }
+
+    return axiosInstance.post(
+      '/admin/inventory/excel/export-template',
+      { variantIds },
+      { responseType: 'blob' }
+    );
+  },
+
+  previewExcel: async (operation, file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return axiosInstance.post(
+      `/admin/inventory/excel/${operation}/preview`,
+      formData
+    );
+  },
+
+  commitExcel: async (operation, file, previewTicket) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('previewTicket', previewTicket);
+    return axiosInstance.post(
+      `/admin/inventory/excel/${operation}/commit`,
+      formData
+    );
+  },
+
+  downloadStockReport: async () => {
+    return axiosInstance.get('/admin/inventory/excel/stock-report', {
+      responseType: 'blob'
+    });
   }
 };
