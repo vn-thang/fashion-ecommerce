@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:ai-quality": "node --test test/ai-quality-fixtures.test.js test/ai.service.test.js test/gemini.service.test.js test/ai-order-lookup.test.js test/ai-handoff.test.js test/policyKnowledge.test.js",
+    "seed:size-charts": "node scripts/seedSizeCharts.js"
   },
   "keywords": [],
   "author": "",

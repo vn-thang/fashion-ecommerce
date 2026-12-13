@@ -42,6 +42,9 @@ model User {
   passwordResetTokens      PasswordResetToken[]
   emailVerificationTokens  EmailVerificationToken[]
   returnRequests           ReturnRequest[]
+  aiConversations          AiConversation[]
+  aiActivityLogs           AiActivityLog[]
+  aiFeedbacks              AiFeedback[]
 
   @@index([role])
 }
@@ -172,6 +175,7 @@ model Product {
   slug         String   @unique @db.VarChar(255)
   thumbnailUrl String?  @db.Text
   description  String?  @db.Text
+  sizeChart    Json?
   status       String   @db.VarChar(20)
   soldCount    Int      @default(0) // Lượt bán (như mình vừa bàn)
   reviewCount  Int      @default(0) // Tổng số lượng đánh giá
@@ -571,6 +575,73 @@ model FlashSale {
   createdAt         DateTime           @default(now()) @db.Timestamp
   updatedAt         DateTime           @updatedAt @db.Timestamp
   flashSaleVariants FlashSaleVariant[]
+}
+
+model AiConversation {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @db.Uuid
+  title               String?   @db.VarChar(120)
+  summary             String?   @db.Text
+  summaryMessageCount Int       @default(0)
+  lastMessageAt       DateTime? @db.Timestamp
+  createdAt           DateTime  @default(now()) @db.Timestamp
+  updatedAt           DateTime  @updatedAt @db.Timestamp
+
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages     AiMessage[]
+  activityLogs AiActivityLog[]
+
+  @@index([userId, lastMessageAt])
+}
+
+model AiMessage {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @db.Uuid
+  role           String   @db.VarChar(20)
+  content        String   @db.Text
+  status         String   @default("SENT") @db.VarChar(20)
+  products       Json?
+  sources        Json?
+  createdAt      DateTime @default(now()) @db.Timestamp
+
+  conversation AiConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  feedback     AiFeedback?
+  activityLogs AiActivityLog[]
+
+  @@index([conversationId, createdAt])
+}
+
+model AiFeedback {
+  id        String   @id @default(uuid()) @db.Uuid
+  messageId String   @unique @db.Uuid
+  userId    String   @db.Uuid
+  rating    String   @db.VarChar(8)
+  comment   String?  @db.VarChar(1000)
+  createdAt DateTime @default(now()) @db.Timestamp
+  updatedAt DateTime @updatedAt @db.Timestamp
+
+  message AiMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AiActivityLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  conversationId String   @db.Uuid
+  messageId      String?  @db.Uuid
+  action         String   @db.VarChar(40)
+  metadata       Json?
+  createdAt      DateTime @default(now()) @db.Timestamp
+
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message      AiMessage?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([conversationId, createdAt])
+  @@index([action, createdAt])
 }
 
 // 30. FlashSaleVariants

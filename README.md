@@ -44,16 +44,28 @@ JWT_REFRESH_SECRET=<chuoi-bi-mat-dai-va-ngau-nhien>
 FIREBASE_PROJECT_ID=<firebase-project-id>
 FIREBASE_CLIENT_EMAIL=<firebase-service-account-email>
 FIREBASE_PRIVATE_KEY=<firebase-private-key>
+GEMINI_API_KEY=<gemini-api-key>
+GEMINI_MODEL=gemini-flash-lite-latest
 ```
 
 Mật khẩu trong `DATABASE_URL` phải khớp với `POSTGRES_PASSWORD`. Backend yêu cầu đủ ba biến Firebase Admin khi khởi động; giữ đúng định dạng xuống dòng của private key.
 
 Cấu hình thêm khi sử dụng:
 
+- AI chatbot: `GEMINI_API_KEY` và tùy chọn `GEMINI_MODEL`. Khóa Gemini chỉ đặt ở backend, không dùng biến `VITE_*`.
+- Giới hạn chi phí AI: `AI_DAILY_COST_LIMIT_USD`, `AI_COST_PER_1M_INPUT_USD`, `AI_COST_PER_1M_OUTPUT_USD`.
+- Cơ chế gián đoạn nhà cung cấp AI: `AI_PROVIDER_FAILURE_THRESHOLD` và `AI_PROVIDER_COOLDOWN_MS`.
+- Lưu trữ dữ liệu AI: `AI_DATA_RETENTION_DAYS`. Job xóa hội thoại AI cũ chạy hàng ngày lúc 03:00.
+
 - Tải ảnh lên: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+
 - Gửi email xác thực/đặt lại mật khẩu: `EMAIL_APPS_SCRIPT_URL`, `EMAIL_APPS_SCRIPT_SECRET` (secret tối thiểu 32 ký tự).
+
 - VNPay: `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL`, `VNPAY_RETURN_URL`, `VNPAY_IPN_URL`, `VNPAY_API`.
+
 - Đơn hàng và mô phỏng giao hàng: `ORDER_EXPIRE_MINUTES`, `SHIPPING_SIMULATION_ENABLED`, `SHIPPING_PROCESSING_DELAY_MINUTES`, `SHIPPING_DELIVERY_DELAY_MINUTES`.
+
+Admin có thể theo dõi thống kê AI và tra cứu phản hồi/hội thoại tại Admin → Quản lý AI Chat. AI chatbot tra cứu đơn hàng trong phạm vi tài khoản khách đã đăng nhập, lưu log hoạt động và nhận đánh giá câu trả lời. 
 
 ### `frontend/.env`
 

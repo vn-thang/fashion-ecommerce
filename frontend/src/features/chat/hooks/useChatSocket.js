@@ -8,7 +8,8 @@ export const useChatSocket = ({
   onUserOnline,
   onUserOffline,
   onTypingStart,
-  onTypingStop
+  onTypingStop,
+  onChatHandoff
 }) => {
   const {
     socket,
@@ -22,7 +23,8 @@ export const useChatSocket = ({
     onUserOnline,
     onUserOffline,
     onTypingStart,
-    onTypingStop
+    onTypingStop,
+    onChatHandoff
   });
 
   useEffect(() => {
@@ -33,7 +35,8 @@ export const useChatSocket = ({
       onUserOnline,
       onUserOffline,
       onTypingStart,
-      onTypingStop
+      onTypingStop,
+      onChatHandoff
     };
   }, [
     onNewMessage,
@@ -42,7 +45,8 @@ export const useChatSocket = ({
     onUserOnline,
     onUserOffline,
     onTypingStart,
-    onTypingStop
+    onTypingStop,
+    onChatHandoff
   ]);
 
   useEffect(() => {
@@ -76,6 +80,10 @@ export const useChatSocket = ({
       callbacksRef.current.onTypingStop?.(data);
     };
 
+    const handleChatHandoff = data => {
+      callbacksRef.current.onChatHandoff?.(data);
+    };
+
     socket.on('message:new', handleNewMessage);
     socket.on('message:read', handleRead);
     socket.on(
@@ -92,6 +100,7 @@ export const useChatSocket = ({
       'typing:stop',
       handleTypingStop
     );
+    socket.on('chat:handoff', handleChatHandoff);
 
     return () => {
       socket.off(
@@ -122,6 +131,7 @@ export const useChatSocket = ({
         'typing:stop',
         handleTypingStop
       );
+      socket.off('chat:handoff', handleChatHandoff);
     };
   }, [socket]);
 

@@ -1,4 +1,5 @@
 const prisma = require('../../config/database');
+const { Prisma } = require('@prisma/client');
 
 const productRepository = {
 findAllProductsAdminPaginated: async ({
@@ -53,6 +54,74 @@ findAllProductsAdminPaginated: async ({
     return await prisma.product.findUnique({ where: { slug } });
   },
 
+  findActiveCategoryIdsByName: async name => {
+    const exactMatches = await prisma.category.findMany({
+      where: {
+        status: 'ACTIVE',
+        name: {
+          equals: name,
+          mode: 'insensitive'
+        }
+      },
+      select: { id: true },
+      orderBy: { name: 'asc' },
+      take: 10
+    });
+
+    if (exactMatches.length) {
+      return exactMatches.map(category => category.id);
+    }
+
+    const matches = await prisma.category.findMany({
+      where: {
+        status: 'ACTIVE',
+        name: {
+          contains: name,
+          mode: 'insensitive'
+        }
+      },
+      select: { id: true },
+      orderBy: { name: 'asc' },
+      take: 10
+    });
+
+    return matches.map(category => category.id);
+  },
+
+  findActiveBrandIdsByName: async name => {
+    const exactMatches = await prisma.brand.findMany({
+      where: {
+        status: 'ACTIVE',
+        name: {
+          equals: name,
+          mode: 'insensitive'
+        }
+      },
+      select: { id: true },
+      orderBy: { name: 'asc' },
+      take: 10
+    });
+
+    if (exactMatches.length) {
+      return exactMatches.map(brand => brand.id);
+    }
+
+    const matches = await prisma.brand.findMany({
+      where: {
+        status: 'ACTIVE',
+        name: {
+          contains: name,
+          mode: 'insensitive'
+        }
+      },
+      select: { id: true },
+      orderBy: { name: 'asc' },
+      take: 10
+    });
+
+    return matches.map(brand => brand.id);
+  },
+
   findVariantBySku: async (sku) => {
     return await prisma.productVariant.findUnique({ where: { sku } });
   },
@@ -77,6 +146,7 @@ findProductsClient: async ({
   size,
   minPrice,
   maxPrice,
+  inStockOnly,
   skip,
   take,
   sortBy
@@ -140,10 +210,24 @@ findProductsClient: async ({
     };
   }
 
-  if (color || size || minPrice || maxPrice) {
+  if (
+    color ||
+    size ||
+    minPrice !== undefined && minPrice !== null ||
+    maxPrice !== undefined && maxPrice !== null ||
+    inStockOnly === true
+  ) {
+    const hasPriceFilter =
+      (minPrice !== undefined && minPrice !== null) ||
+      (maxPrice !== undefined && maxPrice !== null);
     where.variants = {
       some: {
         status: 'ACTIVE',
+        ...(inStockOnly === true && {
+          stockQuantity: {
+            gt: 0
+          }
+        }),
         ...(color && {
           color: {
             equals: color,
@@ -156,12 +240,14 @@ findProductsClient: async ({
             mode: 'insensitive'
           }
         }),
-        ...((minPrice || maxPrice) && {
+        ...(hasPriceFilter && {
           price: {
-            ...(minPrice && {
+            ...(minPrice !== undefined &&
+              minPrice !== null && {
               gte: Number(minPrice)
             }),
-            ...(maxPrice && {
+            ...(maxPrice !== undefined &&
+              maxPrice !== null && {
               lte: Number(maxPrice)
             })
           }
@@ -389,7 +475,12 @@ findProductByIdClient: async id => {
   updateProduct: async (id, data) => {
     return await prisma.product.update({
       where: { id },
-      data
+      data: {
+        ...data,
+        ...(data.sizeChart === null && {
+          sizeChart: Prisma.DbNull
+        })
+      }
     });
   },
 

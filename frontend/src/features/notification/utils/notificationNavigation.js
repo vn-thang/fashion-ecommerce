@@ -6,7 +6,8 @@ const ADMIN_DESTINATIONS = {
   ADMIN_PAYMENT_FAILED: '/admin/sales/payments',
   ADMIN_LOW_STOCK: '/admin/inventory',
   ADMIN_NEW_REVIEW: '/admin/reviews',
-  ADMIN_RETURN_REQUESTED: '/admin/sales/returns'
+  ADMIN_RETURN_REQUESTED: '/admin/sales/returns',
+  ADMIN_CHAT_HANDOFF: '/admin/chat'
 };
 
 const CUSTOMER_DESTINATIONS = {

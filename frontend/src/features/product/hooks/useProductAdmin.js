@@ -4,10 +4,15 @@ import toast from 'react-hot-toast';
 import { productAdminApi } from '../api/productAdminApi';
 import { categoryApi } from '../../category/api/categoryApi';
 import { brandApi } from '../../brand/api/brandApi';
+import {
+  serializeSizeChartRows,
+  sizeChartToRows
+} from '../utils/sizeChart';
 
 const initialFormState = {
   name: '',
   description: '',
+  sizeChart: [],
   categoryId: '',
   brandId: '',
   status: 'ACTIVE',
@@ -118,7 +123,7 @@ export const useProductAdmin = () => {
     loadInitialData(1, filters);
   };
 
-  const createFormData = () => {
+  const createFormData = sizeChart => {
     const formData = new FormData();
 
     formData.append('name', form.name);
@@ -132,6 +137,10 @@ export const useProductAdmin = () => {
         form.description
       );
     }
+    formData.append(
+      'sizeChart',
+      sizeChart ? JSON.stringify(sizeChart) : 'null'
+    );
     if (form.thumbnail) {
       formData.append(
         'thumbnail',
@@ -150,9 +159,13 @@ export const useProductAdmin = () => {
         'Vui lòng điền đủ tên, danh mục, thương hiệu và chọn ảnh!'
       );
     }
+    const sizeChartResult = serializeSizeChartRows(form.sizeChart);
+    if (sizeChartResult.error) {
+      return toast.error(sizeChartResult.error);
+    }
     try {
       await productAdminApi.create(
-        createFormData()
+        createFormData(sizeChartResult.chart)
       );
       toast.success(
         'Tạo sản phẩm thành công 🎉'
@@ -171,10 +184,14 @@ export const useProductAdmin = () => {
   };
 
   const handleUpdate = async () => {
+    const sizeChartResult = serializeSizeChartRows(form.sizeChart);
+    if (sizeChartResult.error) {
+      return toast.error(sizeChartResult.error);
+    }
     try {
       await productAdminApi.update(
         editing.id,
-        createFormData()
+        createFormData(sizeChartResult.chart)
       );
       toast.success(
         'Cập nhật sản phẩm thành công ✨'
@@ -261,6 +278,7 @@ export const useProductAdmin = () => {
     setForm({
       name: item.name,
       description: item.description || '',
+      sizeChart: sizeChartToRows(item.sizeChart),
       categoryId: item.categoryId || '',
       brandId: item.brandId || '',
       status: item.status || 'ACTIVE',

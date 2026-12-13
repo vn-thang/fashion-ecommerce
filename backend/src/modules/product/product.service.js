@@ -4,6 +4,7 @@ const slugify = require('slugify');
 const { getPagination, getPaginationMetadata } = require('../../utils/pagination');
 const auditLogService = require('../auditLog/auditLog.service');
 const redisCache = require('../../shared/cache/redisCache');
+const { parseSizeChart } = require('./sizeChart');
 
 const productService = {
  
@@ -13,6 +14,7 @@ const productService = {
       brandId,
       name,
       description,
+      sizeChart,
       status
     } = body;
 
@@ -28,12 +30,14 @@ const productService = {
       throw new Error(MESSAGES.SLUG_EXISTED);
     }
 
+    const parsedSizeChart = parseSizeChart(sizeChart);
     const product = await productRepository.createProduct({
       categoryId,
       brandId,
       name,
       slug,
       description,
+      ...(parsedSizeChart && { sizeChart: parsedSizeChart }),
       thumbnailUrl: file?.path || null,
       status: status || STATUS.ACTIVE
     });
@@ -237,6 +241,7 @@ getProductById: async id => {
       categoryId,
       brandId,
       description,
+      sizeChart,
       status
     } = body;
 
@@ -251,6 +256,9 @@ getProductById: async id => {
       categoryId,
       brandId,
       description,
+      ...(sizeChart !== undefined && {
+        sizeChart: parseSizeChart(sizeChart)
+      }),
       status
     };
 
@@ -475,11 +483,14 @@ getProductById: async id => {
   const {
     search,
     categoryId,
+    categoryName,
     brandId,
+    brandName,
     color,
     size,
     minPrice,
     maxPrice,
+    inStockOnly,
     sortBy
   } = queryParams;
 
@@ -487,6 +498,40 @@ getProductById: async id => {
     queryParams.page,
     queryParams.limit
   );
+
+  let resolvedCategoryId = categoryId;
+  if (typeof categoryName === 'string' && categoryName.trim()) {
+    const categoryIds =
+      await productRepository.findActiveCategoryIdsByName(
+        categoryName.trim()
+      );
+
+    if (!categoryIds.length) {
+      return {
+        products: [],
+        pagination: getPaginationMetadata(0, page, limit)
+      };
+    }
+
+    resolvedCategoryId = categoryIds.join(',');
+  }
+
+  let resolvedBrandId = brandId;
+  if (typeof brandName === 'string' && brandName.trim()) {
+    const brandIds =
+      await productRepository.findActiveBrandIdsByName(
+        brandName.trim()
+      );
+
+    if (!brandIds.length) {
+      return {
+        products: [],
+        pagination: getPaginationMetadata(0, page, limit)
+      };
+    }
+
+    resolvedBrandId = brandIds.join(',');
+  }
 
   const isPriceSort =
     sortBy === 'price_asc' ||
@@ -496,38 +541,42 @@ getProductById: async id => {
     `page=${page}`,
     `limit=${limit}`,
     `search=${search || ''}`,
-    `category=${categoryId || ''}`,
-    `brand=${brandId || ''}`,
+    `category=${resolvedCategoryId || ''}`,
+    `brand=${resolvedBrandId || ''}`,
     `color=${color || ''}`,
     `size=${size || ''}`,
     `minPrice=${minPrice ?? ''}`,
     `maxPrice=${maxPrice ?? ''}`,
+    `inStockOnly=${inStockOnly === true ? 'true' : 'false'}`,
     `sort=${sortBy || ''}`
   ].join(':');
 
-  try {
-    const cachedResult = await redisCache.get(cacheKey);
+  if (inStockOnly !== true) {
+    try {
+      const cachedResult = await redisCache.get(cacheKey);
 
-    if (cachedResult) {
-      return cachedResult;
+      if (cachedResult) {
+        return cachedResult;
+      }
+
+    } catch (error) {
+      console.error(
+        '[Redis] Product list GET failed:',
+        error.message
+      );
     }
-
-  } catch (error) {
-    console.error(
-      '[Redis] Product list GET failed:',
-      error.message
-    );
   }
 
   const { products, totalItems } =
     await productRepository.findProductsClient({
       search,
-      categoryId,
-      brandId,
+      categoryId: resolvedCategoryId,
+      brandId: resolvedBrandId,
       color,
       size,
       minPrice,
       maxPrice,
+      inStockOnly,
       skip: isPriceSort ? undefined : skip,
       take: isPriceSort ? undefined : limit,
       sortBy
@@ -612,17 +661,19 @@ getProductById: async id => {
     )
   };
 
-  try {
-    await redisCache.set(
-      cacheKey,
-      result,
-      5 * 60
-    );
-  } catch (error) {
-    console.error(
-      '[Redis] Product list SET failed:',
-      error.message
-    );
+  if (inStockOnly !== true) {
+    try {
+      await redisCache.set(
+        cacheKey,
+        result,
+        5 * 60
+      );
+    } catch (error) {
+      console.error(
+        '[Redis] Product list SET failed:',
+        error.message
+      );
+    }
   }
 
   return result;

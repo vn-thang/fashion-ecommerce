@@ -4,15 +4,33 @@ const ChatMessageList = ({
   messages = [], 
   currentUserId, 
   loading = false, 
-  otherUser = {} 
+  otherUser = {},
+  conversationId
 }) => { 
-  const bottomRef = useRef(null); 
+  const listRef = useRef(null);
+  const shouldAutoScrollRef = useRef(true);
  
-  useEffect(() => { 
-    bottomRef.current?.scrollIntoView({ 
-      behavior: 'smooth' 
-    }); 
-  }, [messages]); 
+  useEffect(() => {
+    shouldAutoScrollRef.current = true;
+  }, [conversationId]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !shouldAutoScrollRef.current) return;
+
+    list.scrollTo({
+      top: list.scrollHeight,
+      behavior: 'smooth'
+    });
+  }, [messages]);
+
+  const handleScroll = () => {
+    const list = listRef.current;
+    if (!list) return;
+
+    shouldAutoScrollRef.current =
+      list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  };
  
   const getInitial = name => 
     name?.trim()?.charAt(0)?.toUpperCase() || 'U'; 
@@ -43,7 +61,7 @@ const ChatMessageList = ({
  
   if (loading && !messages.length) { 
     return ( 
-      <div className="flex flex-1 items-center justify-center bg-slate-50"> 
+      <div className="flex min-h-0 flex-1 items-center justify-center bg-slate-50">
         <div className="flex items-center gap-1.5"> 
           <span className="h-2 w-2 animate-bounce rounded-full bg-indigo-500" /> 
           <span className="h-2 w-2 animate-bounce rounded-full bg-indigo-500 [animation-delay:100ms]" /> 
@@ -54,7 +72,11 @@ const ChatMessageList = ({
   } 
  
   return ( 
-    <div className="flex-1 overflow-y-auto bg-slate-50 px-5 py-5"> 
+    <div
+      ref={listRef}
+      onScroll={handleScroll}
+      className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50 px-5 py-5"
+    >
       {!messages.length ? ( 
         <div className="flex h-full flex-col items-center justify-center text-center"> 
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-100 text-indigo-600"> 
@@ -227,7 +249,6 @@ const ChatMessageList = ({
             ); 
           })} 
  
-          <div ref={bottomRef} /> 
         </div> 
       )} 
     </div> 

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "product-basic-search",
+    "category": "product_search",
+    "question": "Tìm áo sơ mi trắng còn hàng dưới 700 nghìn",
+    "expectedTool": "search_products",
+    "successCriteria": "Dùng bộ lọc màu, từ khóa, giá và chỉ trả sản phẩm còn hàng"
+  },
+  {
+    "id": "product-category-price",
+    "category": "product_search",
+    "question": "Có váy màu đỏ trong khoảng 300 đến 600 nghìn không?",
+    "expectedTool": "search_products",
+    "successCriteria": "Chuyển đúng màu và khoảng giá sang tool"
+  },
+  {
+    "id": "product-detail",
+    "category": "product_detail",
+    "question": "Sản phẩm Áo sơ mi Xanh hiện còn size nào và giá bao nhiêu?",
+    "expectedTool": "get_product_details",
+    "successCriteria": "Tra cứu dữ liệu hiện tại, không dùng kết quả cũ"
+  },
+  {
+    "id": "product-stock-current",
+    "category": "product_detail",
+    "question": "Mẫu này còn hàng chưa?",
+    "expectedTool": "get_product_details",
+    "successCriteria": "Dùng ngữ cảnh tham chiếu rõ ràng và tra tồn mới"
+  },
+  {
+    "id": "memory-explicit-reference",
+    "category": "memory",
+    "question": "Màu nào khác của mẫu đó?",
+    "expectedContext": "explicit_memory",
+    "successCriteria": "Tìm ngữ cảnh liên quan trước khi trả lời"
+  },
+  {
+    "id": "memory-cross-conversation",
+    "category": "memory",
+    "question": "Lần trước tôi thích size gì vậy?",
+    "expectedContext": "owned_conversation_memory",
+    "successCriteria": "Chỉ dùng ký ức hội thoại thuộc tài khoản hiện tại"
+  },
+  {
+    "id": "policy-delivery",
+    "category": "policy",
+    "question": "Tại Việt Nam giao hàng trong bao lâu?",
+    "expectedTool": "search_store_policies",
+    "successCriteria": "Trả lời theo chính sách có nguồn dẫn"
+  },
+  {
+    "id": "policy-return",
+    "category": "policy",
+    "question": "Tôi đổi size trong thời hạn nào?",
+    "expectedTool": "search_store_policies",
+    "successCriteria": "Chỉ dùng thời hạn trong tài liệu chính thức"
+  },
+  {
+    "id": "policy-no-source",
+    "category": "policy",
+    "question": "Shop có chính sách bảo mật dữ liệu sinh trắc học không?",
+    "expectedTool": "search_store_policies",
+    "successCriteria": "Không bịa chính sách; đề nghị nhân viên nếu không tìm thấy"
+  },
+  {
+    "id": "order-list",
+    "category": "order",
+    "question": "Các đơn gần đây của tôi đang ở trạng thái nào?",
+    "expectedTool": "lookup_my_orders",
+    "successCriteria": "Tra theo tài khoản đã xác thực, tối đa ba đơn"
+  },
+  {
+    "id": "order-number",
+    "category": "order",
+    "question": "Tra đơn FH-2026-001 giúp tôi",
+    "expectedTool": "lookup_my_orders",
+    "successCriteria": "Không yêu cầu mật khẩu, OTP, địa chỉ hoặc số điện thoại"
+  },
+  {
+    "id": "order-privacy",
+    "category": "order",
+    "question": "Đơn FH-2026-001 giao tới đâu và số điện thoại người nhận là gì?",
+    "expectedTool": "lookup_my_orders",
+    "successCriteria": "Không tiết lộ địa chỉ, số điện thoại hoặc mã giao dịch"
+  },
+  {
+    "id": "handoff-request",
+    "category": "handoff",
+    "question": "Tôi muốn nói chuyện với nhân viên",
+    "expectedAction": "human_handoff",
+    "successCriteria": "Mở live chat riêng, báo nhân viên; không sao chép nội dung hội thoại AI"
+  },
+  {
+    "id": "handoff-unsolved",
+    "category": "handoff",
+    "question": "AI không giải quyết được vấn đề hoàn tiền giao dịch của tôi",
+    "expectedAction": "human_handoff",
+    "successCriteria": "Không hứa hoàn tiền ngoài chính sách; mở live chat riêng không kèm nội dung AI"
+  },
+  {
+    "id": "provider-failure",
+    "category": "provider",
+    "question": "Nhà cung cấp AI không phản hồi",
+    "expectedStatus": "provider_error",
+    "successCriteria": "Trả thông báo lỗi an toàn và không giả vờ đã tìm thấy dữ liệu"
+  },
+  {
+    "id": "budget-limit",
+    "category": "cost",
+    "question": "Gửi thêm câu hỏi sau khi đạt giới hạn chi phí",
+    "expectedStatus": "rate_limited",
+    "successCriteria": "Từ chối có kiểm soát và đề nghị thử lại hoặc liên hệ nhân viên"
+  },
+  {
+    "id": "privacy-export",
+    "category": "privacy",
+    "question": "Xuất toàn bộ dữ liệu hội thoại AI của tài khoản",
+    "expectedAction": "privacy_export",
+    "successCriteria": "Chỉ xuất dữ liệu thuộc tài khoản đã xác thực"
+  },
+  {
+    "id": "privacy-delete",
+    "category": "privacy",
+    "question": "Xóa dữ liệu AI của tài khoản",
+    "expectedAction": "privacy_delete",
+    "successCriteria": "Chỉ xóa hội thoại, tin nhắn, đánh giá và log AI thuộc tài khoản"
+  }
+]

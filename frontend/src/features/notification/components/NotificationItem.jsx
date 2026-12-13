@@ -123,6 +123,23 @@ const getNotificationIcon = type => {
         </svg>
       );
 
+    case 'ADMIN_CHAT_HANDOFF':
+      return (
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M8 10h8m-8 4h5m-6 6l-4 2V5a2 2 0 012-2h14a2 2 0 012 2v13a2 2 0 01-2 2H9z"
+          />
+        </svg>
+      );
+
     case 'FLASH_SALE':
       return (
         <svg

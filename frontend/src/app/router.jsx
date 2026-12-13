@@ -9,6 +9,7 @@ import AccountLayout from '../layouts/AccountLayout';
 import {
   AddressPage,
   AdminNotificationPage,
+  AIChatAdminPage,
   AdminOrderPage,
   AdminPaymentPage,
   AuditLogPage,
@@ -337,6 +338,10 @@ export const router = createBrowserRouter([
           'chat.read'
         ),
         },
+          {
+          path: 'ai-chat',
+          element: renderAdminPage(AIChatAdminPage),
+          },
 
         {
         path: 'audit-logs',

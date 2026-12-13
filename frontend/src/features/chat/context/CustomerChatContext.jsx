@@ -4,8 +4,17 @@ const CustomerChatContext = createContext(null);
 
 export const CustomerChatProvider = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [mode, setMode] = useState('ai');
 
-  const openChat = () => setIsOpen(true);
+  const openChat = () => {
+    setMode('human');
+    setIsOpen(true);
+  };
+  const openAiChat = () => {
+    setMode('ai');
+    setIsOpen(true);
+  };
+  const switchToAI = () => setMode('ai');
   const closeChat = () => setIsOpen(false);
   const toggleChat = () => setIsOpen(prev => !prev);
 
@@ -13,7 +22,10 @@ export const CustomerChatProvider = ({ children }) => {
     <CustomerChatContext.Provider
       value={{
         isOpen,
+        mode,
         openChat,
+        openAiChat,
+        switchToAI,
         closeChat,
         toggleChat
       }}

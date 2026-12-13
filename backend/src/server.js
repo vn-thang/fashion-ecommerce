@@ -10,6 +10,7 @@ const { startFlashSaleNotificationJob} = require('./jobs/flashSaleNotification.j
 
 const {startCouponNotificationJob} = require('./jobs/couponNotification.job');
 const { startShippingSimulationJob } = require('./jobs/shippingSimulation.job');
+const { startAiDataRetentionJob } = require('./jobs/aiDataRetention.job');
 const configureSwagger = require('./config/swagger');
 
 const PORT = process.env.PORT || 3000;
@@ -35,6 +36,7 @@ const startServer = async () => {
       startFlashSaleNotificationJob();
       startCouponNotificationJob();
       startShippingSimulationJob();
+      startAiDataRetentionJob();
     });
   } catch (error) {
     console.error('Failed to start server:', error);

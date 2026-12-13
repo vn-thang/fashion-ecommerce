@@ -37,6 +37,7 @@ export const useAdminChat = currentUserId => {
   const currentConversationIdRef = useRef(null);
   const markAsReadRef = useRef(null);
   const markAsDeliveredRef = useRef(null);
+  const loadConversationsRef = useRef(null);
   const typingTimersRef = useRef({});
 
 useEffect(() => {
@@ -211,6 +212,11 @@ const handleTypingStopEvent = useCallback(data => {
   });
 }, [currentUserId]);
 
+const handleChatHandoff = useCallback(data => {
+  if (!data?.conversationId) return;
+  loadConversationsRef.current?.();
+}, []);
+
 const handleNewMessage = useCallback(message => {
   if (!message?.id || !message?.conversationId) return;
 
@@ -329,7 +335,8 @@ const handleNewMessage = useCallback(message => {
     onUserOnline: handleUserOnline,
     onUserOffline: handleUserOffline,
     onTypingStart: handleTypingStartEvent,
-    onTypingStop: handleTypingStopEvent
+    onTypingStop: handleTypingStopEvent,
+    onChatHandoff: handleChatHandoff
   });
 
   useEffect(() => {
@@ -359,6 +366,10 @@ const handleNewMessage = useCallback(message => {
       setLoading(false);
     }
   }, [filters]);
+
+  useEffect(() => {
+    loadConversationsRef.current = loadConversations;
+  }, [loadConversations]);
 
   const loadMessages = useCallback(async (conversationId, page = 1) => {
     try {

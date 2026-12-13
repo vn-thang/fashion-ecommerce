@@ -389,8 +389,11 @@ setPagination(
   useEffect(() => {
     if (isOpen) {
       readConversation();
+      if (conversation?.id) {
+        loadMessages(conversation.id);
+      }
     }
-  }, [isOpen, readConversation]);
+  }, [isOpen, conversation?.id, loadMessages, readConversation]);
 
   const handleTypingStartInput = useCallback(() => {
     if (!conversation?.id || !isConnected) return;

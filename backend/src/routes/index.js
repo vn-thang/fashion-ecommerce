@@ -32,6 +32,7 @@ const chatRoutes = require('../modules/chat/chat.routes');
 const chatAdminRoutes = require('../modules/chat/admin/chatAdmin.routes');
 const returnRoutes = require('../modules/return/return.routes');
 const returnAdminRoutes = require('../modules/return/admin/returnAdmin.routes');
+const aiRoutes = require('../modules/ai/ai.routes');
 
 router.use('/auth', authRoutes);           
 router.use('/categories', categoryRoutes); 
@@ -63,6 +64,7 @@ router.use('/conversations', chatRoutes );
 router.use('/admin/conversations', chatAdminRoutes );
 router.use('/returns', returnRoutes);
 router.use('/admin/returns', returnAdminRoutes);
+router.use('/ai', aiRoutes);
 
 
 module.exports = router;

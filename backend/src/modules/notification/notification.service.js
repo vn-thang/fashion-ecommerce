@@ -16,6 +16,7 @@ const OPERATIONAL_PERMISSIONS = {
   [TYPE.ADMIN_PAYMENT_FAILED]: ['payments.read'],
   [TYPE.ADMIN_NEW_REVIEW]: ['reviews.read', 'reviews.update'],
   [TYPE.ADMIN_RETURN_REQUESTED]: ['returns.read', 'returns.update'],
+  [TYPE.ADMIN_CHAT_HANDOFF]: ['chat.read'],
   [TYPE.ADMIN_LOW_STOCK]: ['inventory.read', 'inventory.import']
 };
 
@@ -208,53 +209,59 @@ const notificationService = {
 },
 
   notifyOperationalUsers: async ({
-  title,
-  content,
-  type,
-  data = {}
-}) => {
-  if (!title || !title.trim()) {
-    throw new Error(MESSAGES.TITLE_REQUIRED);
-  }
+    title,
+    content,
+    type,
+    data = {}
+  }) => {
+    if (!title || !title.trim()) {
+      throw new Error(MESSAGES.TITLE_REQUIRED);
+    }
 
-  if (!content || !content.trim()) {
-    throw new Error(MESSAGES.CONTENT_REQUIRED);
-  }
+    if (!content || !content.trim()) {
+      throw new Error(MESSAGES.CONTENT_REQUIRED);
+    }
 
-  const permission = OPERATIONAL_PERMISSIONS[type];
-  if (!permission) {
-    throw new Error(
-      `Không tìm thấy quyền xử lý cho loại thông báo ${type}.`
+    const permission = OPERATIONAL_PERMISSIONS[type];
+    if (!permission) {
+      throw new Error(
+        `Không tìm thấy quyền xử lý cho loại thông báo ${type}.`
+      );
+    }
+
+    const users =
+      await notificationRepository.findUsersWithPermissions(
+        permission
+      );
+
+    const results = await Promise.allSettled(
+      users.map(user =>
+        notificationService.createNotification({
+          userId: user.id,
+          title,
+          content,
+          type,
+          data
+        })
+      )
     );
-  }
 
-  const users =
-    await notificationRepository.findUsersWithPermissions(
-      permission
+    const failures = results.filter(
+      result => result.status === 'rejected'
     );
+    if (failures.length > 0) {
+      console.error(
+        `[NOTIFICATION] Failed to notify ${failures.length} operational user(s) for ${type}.`,
+        failures.map(result => result.reason)
+      );
+    }
 
-  const results = await Promise.allSettled(
-    users.map(user =>
-      notificationService.createNotification({
-        userId: user.id,
-        title,
-        content,
-        type,
-        data
-      })
-    )
-  );
-
-  const failures = results.filter(
-    result => result.status === 'rejected'
-  );
-  if (failures.length > 0) {
-    console.error(
-      `[NOTIFICATION] Failed to notify ${failures.length} operational user(s) for ${type}.`,
-      failures.map(result => result.reason)
-    );
-  }
-},
+    return {
+      recipientCount: users.length,
+      successfulCount: results.length - failures.length,
+      failedCount: failures.length
+    };
+  },
 };
 
 module.exports = notificationService;

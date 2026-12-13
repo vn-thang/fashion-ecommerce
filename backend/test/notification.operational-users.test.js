@@ -33,6 +33,7 @@ test('operational notifications target users with the matching workflow permissi
       TYPE.ADMIN_RETURN_REQUESTED,
       ['returns.read', 'returns.update']
     ],
+    [TYPE.ADMIN_CHAT_HANDOFF, ['chat.read']],
     [
       TYPE.ADMIN_LOW_STOCK,
       ['inventory.read', 'inventory.import']
@@ -41,12 +42,18 @@ test('operational notifications target users with the matching workflow permissi
 
   try {
     for (const [type, permission] of cases) {
-      await notificationService.notifyOperationalUsers({
+      const result =
+        await notificationService.notifyOperationalUsers({
         title: 'Hoạt động mới',
         content: 'Cần nhân viên xử lý.',
         type
       });
 
+      assert.deepEqual(result, {
+        recipientCount: 1,
+        successfulCount: 1,
+        failedCount: 0
+      });
       assert.deepEqual(
         requestedPermissions.at(-1),
         permission

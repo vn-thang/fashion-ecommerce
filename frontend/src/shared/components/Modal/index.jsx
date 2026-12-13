@@ -6,7 +6,7 @@ const Modal = ({
   title, 
   children, 
   footer,
-  size = 'md',
+  size = 'lg',
   className = ''
 }) => {
   useEffect(() => {
@@ -30,17 +30,17 @@ const Modal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] overflow-y-auto">
+    <div className="fixed inset-0 z-[9999] overflow-y-auto overscroll-contain">
       
       <div 
         className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity cursor-pointer" 
         onClick={onClose} 
       />
-      <div className="flex min-h-full items-center justify-center p-4 text-center pointer-events-none">
-        <div className={`relative z-10 pointer-events-auto w-full ${sizeClasses[size] || sizeClasses.md} ${className} transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-2xl transition-all border border-gray-100 animate-scaleUp`}>
+      <div className="flex min-h-full items-center justify-center p-3 text-center pointer-events-none sm:p-4">
+        <div className={`relative z-10 pointer-events-auto flex max-h-[calc(100dvh-1.5rem)] w-full ${sizeClasses[size] || sizeClasses.lg} ${className} transform flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white text-left align-middle shadow-2xl transition-all animate-scaleUp sm:max-h-[calc(100vh-2rem)]`}>
           
-          <div className="flex items-center justify-between bg-slate-50/70 px-6 py-4 border-b border-gray-150">
-            <h3 className="text-lg font-bold text-slate-800 tracking-wide">{title}</h3>
+          <div className="flex shrink-0 items-center justify-between border-b border-gray-150 bg-slate-50/70 px-4 py-3 sm:px-6 sm:py-4">
+            <h3 className="text-base font-bold tracking-wide text-slate-800 sm:text-lg">{title}</h3>
             <button 
               onClick={onClose} 
               className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-200 hover:text-gray-700 transition-colors outline-none"
@@ -51,12 +51,12 @@ const Modal = ({
             </button>
           </div>
 
-          <div className="px-6 py-5 max-h-[75vh] overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
             {children}
           </div>
 
           {footer && (
-            <div className="flex justify-end gap-3 px-6 py-4 bg-slate-50/50 border-t border-gray-100">
+            <div className="flex shrink-0 flex-col gap-2 border-t border-gray-100 bg-slate-50/50 px-4 py-3 sm:flex-row sm:justify-end sm:gap-3 sm:px-6 sm:py-4">
               {footer}
             </div>
           )}

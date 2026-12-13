@@ -1,6 +1,8 @@
 const jwt = require('jsonwebtoken');
+const authRepository =
+  require('../modules/auth/auth.repository');
 
-const socketAuth = (socket, next) => {
+const socketAuth = async (socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
 
@@ -13,9 +15,13 @@ const socketAuth = (socket, next) => {
       process.env.JWT_ACCESS_SECRET
     );
 
+    const permissions =
+      await authRepository.findPermissionsByRole(decoded.role);
+
     socket.user = {
       userId: decoded.userId,
-      role: decoded.role?.toUpperCase()
+      role: decoded.role?.toUpperCase(),
+      permissions: permissions || []
     };
     
     next();

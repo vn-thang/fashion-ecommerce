@@ -665,6 +665,54 @@ findOrdersByUserId: async (userId, skip, limit, status) => {
   return { data, total };
 },
 
+findOrdersForAiByUserId: (userId, orderNumber) =>
+  prisma.order.findMany({
+    where: {
+      userId,
+      ...(orderNumber
+        ? {
+            orderNumber: {
+              equals: orderNumber,
+              mode: 'insensitive'
+            }
+          }
+        : {})
+    },
+    orderBy: { createdAt: 'desc' },
+    take: orderNumber ? 1 : 3,
+    select: {
+      orderNumber: true,
+      status: true,
+      createdAt: true,
+      totalAmount: true,
+      payment: {
+        select: {
+          paymentMethod: true,
+          status: true
+        }
+      },
+      items: {
+        select: {
+          productName: true,
+          color: true,
+          size: true,
+          quantity: true
+        }
+      },
+      statusHistory: {
+        orderBy: [
+          { changedAt: 'desc' },
+          { id: 'desc' }
+        ],
+        take: 5,
+        select: {
+          newStatus: true,
+          changedAt: true
+        }
+      }
+    }
+  }),
+
   findOrderById: async (orderId, userId) => {
   return await prisma.order.findFirst({
     where: { id: orderId, userId },

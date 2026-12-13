@@ -22,6 +22,12 @@ const AdminSidebar = ({ isOpen, onClose }) => {
       permission: 'chat.read',
     },
     {
+      title: 'Quản lý AI Chat',
+      path: '/admin/ai-chat',
+      icon: '🤖',
+      adminOnly: true,
+    },
+    {
       title: 'Quản lý Danh mục',
       path: '/admin/categories',
       icon: '📁',

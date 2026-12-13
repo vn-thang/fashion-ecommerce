@@ -16,7 +16,8 @@ const CATEGORIES = [
   { value: 'payments', label: 'Thanh toán' },
   { value: 'inventory', label: 'Tồn kho' },
   { value: 'reviews', label: 'Đánh giá' },
-  { value: 'returns', label: 'Đổi trả' }
+  { value: 'returns', label: 'Đổi trả' },
+  { value: 'chat', label: 'Chat hỗ trợ' }
 ];
 
 const AdminNotificationPage = () => {

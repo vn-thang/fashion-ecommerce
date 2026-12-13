@@ -2,19 +2,26 @@ import { useAuth } from '../../../auth/store/authContext';
 
 import CustomerChat from './CustomerChat';
 import CustomerChatButton from './CustomerChatButton';
+import AIChatWidget from '../../../aiChat/components/AIChatWidget';
 
 import { useCustomerChat } from '../../hooks/useCustomerChat';
 import { useCustomerChatContext } from '../../context/CustomerChatContext';
 
-const CustomerChatContent = ({ currentUserId, isOpen, toggleChat }) => {
+const CustomerChatContent = ({
+  currentUserId,
+  isOpen,
+  mode,
+  toggleChat,
+  switchToAI
+}) => {
   const chat = useCustomerChat({
     currentUserId,
-    isOpen
+    isOpen: isOpen && mode === 'human'
   });
 
   return (
     <>
-      {isOpen && (
+      {isOpen && mode === 'human' && (
         <div className="fixed bottom-24 right-4 z-[9998] flex h-[600px] w-[390px] max-h-[calc(100vh-120px)] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl shadow-gray-900/15 sm:right-6">
 
           <CustomerChat
@@ -28,10 +35,13 @@ const CustomerChatContent = ({ currentUserId, isOpen, toggleChat }) => {
             isConnected={chat.isConnected}
             adminPresence={chat.adminPresence}
             isAdminTyping={chat.isAdminTyping}
+            switchToAI={switchToAI}
           />
 
         </div>
       )}
+
+      <AIChatWidget />
 
       <div className="fixed bottom-5 right-4 z-[9999] sm:right-6">
 
@@ -49,7 +59,12 @@ const CustomerChatContent = ({ currentUserId, isOpen, toggleChat }) => {
 
 const CustomerChatWidget = () => {
   const { user } = useAuth();
-  const { isOpen, toggleChat } = useCustomerChatContext();
+  const {
+    isOpen,
+    mode,
+    toggleChat,
+    switchToAI
+  } = useCustomerChatContext();
   const currentUserId = user?.id;
 
   if (!currentUserId || user?.role === 'Admin') {
@@ -60,7 +75,9 @@ const CustomerChatWidget = () => {
     <CustomerChatContent
       currentUserId={currentUserId}
       isOpen={isOpen}
+      mode={mode}
       toggleChat={toggleChat}
+      switchToAI={switchToAI}
     />
   );
 };

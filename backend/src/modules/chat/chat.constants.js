@@ -26,6 +26,8 @@ const CHAT_CONSTANTS = {
     MESSAGE_DELIVERED: 'message:delivered',
     MESSAGE_READ: 'message:read',
 
+    CHAT_HANDOFF: 'chat:handoff',
+
     USER_ONLINE: 'user:online',
     USER_OFFLINE: 'user:offline',
 

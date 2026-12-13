@@ -1,5 +1,6 @@
 import ChatMessageList from '../ChatMessageList';
 import ChatInput from '../ChatInput';
+import { Bot } from 'lucide-react';
 
 const formatLastSeen = date => {
   if (!date) return 'Không rõ'
@@ -46,7 +47,8 @@ const CustomerChat = ({
   handleTypingStart,
   handleTypingStop,
   adminPresence,
-  isAdminTyping
+  isAdminTyping,
+  switchToAI
 }) => {
   if (loading && !conversation) {
     return (
@@ -105,15 +107,27 @@ const CustomerChat = ({
           </div>
         </div>
 
-        {conversation.status === 'CLOSED' && (
-          <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold text-gray-500">
-            Đã đóng
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          {conversation.status === 'CLOSED' && (
+            <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold text-gray-500">
+              Đã đóng
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={switchToAI}
+            className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100"
+            aria-label="Quay lại trò chuyện với trợ lý AI"
+          >
+            <Bot size={13} />
+            Trợ lý AI
+          </button>
+        </div>
       </header>
 
       <ChatMessageList
         messages={messages}
+        conversationId={conversation.id}
         currentUserId={currentUserId}
         loading={loading}
         otherUser={{

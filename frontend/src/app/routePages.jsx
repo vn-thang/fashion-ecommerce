@@ -37,6 +37,7 @@ export const AuditLogPage = lazy(() => import('../features/auditLog/pages/admin/
 export const NotificationPage = lazy(() => import('../features/notification/pages/customer/NotificationPage'));
 export const AdminNotificationPage = lazy(() => import('../features/notification/pages/admin/AdminNotificationPage'));
 export const ChatAdminPage = lazy(() => import('../features/chat/pages/admin/ChatAdminPage'));
+export const AIChatAdminPage = lazy(() => import('../features/aiChat/pages/admin/AIChatAdminPage'));
 export const HelpPage = lazy(() => import('../features/policy/pages/HelpPage'));
 export const ShippingPolicyPage = lazy(() => import('../features/policy/pages/ShippingPolicyPage'));
 export const RefundPolicyPage = lazy(() => import('../features/policy/pages/RefundPolicyPage'));

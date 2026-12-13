@@ -13,6 +13,23 @@ const { TYPE, ORDER: NOTIFICATION_ORDER, PAYMENT: NOTIFICATION_PAYMENT, ADMIN: N
 const ORDER_EXPIRE_MINUTES =
   Number(process.env.ORDER_EXPIRE_MINUTES) || 30;
 
+const AI_ORDER_STATUS_LABELS = {
+  PENDING: 'Chờ xác nhận',
+  PROCESSING: 'Đang xử lý',
+  SHIPPING: 'Đang giao hàng',
+  COMPLETED: 'Đã giao',
+  CANCELLED: 'Đã hủy',
+  RETURN: 'Hoàn trả'
+};
+
+const AI_PAYMENT_STATUS_LABELS = {
+  PENDING: 'Chưa thanh toán',
+  SUCCESS: 'Đã thanh toán',
+  FAILED: 'Thanh toán thất bại',
+  CANCELLED: 'Đã hủy thanh toán',
+  REFUNDED: 'Đã hoàn tiền'
+};
+
 const SHIPPING_SIMULATION_ENABLED =
   process.env.SHIPPING_SIMULATION_ENABLED?.trim().toLowerCase() === 'true';
 
@@ -574,6 +591,44 @@ cancelOrder: async (
         totalItems: total
       }
     };
+  },
+
+  lookupOrdersForAi: async (userId, orderNumber) => {
+    const normalizedOrderNumber =
+      typeof orderNumber === 'string'
+        ? orderNumber.trim().slice(0, 50)
+        : '';
+    const orders = await orderRepository.findOrdersForAiByUserId(
+      userId,
+      normalizedOrderNumber
+    );
+
+    return orders.map(order => ({
+      orderNumber: order.orderNumber,
+      status: order.status,
+      statusLabel:
+        AI_ORDER_STATUS_LABELS[order.status] || 'Chưa xác định',
+      createdAt: order.createdAt,
+      totalAmount: Number(order.totalAmount),
+      paymentMethod: order.payment?.paymentMethod || null,
+      paymentStatus: order.payment?.status || null,
+      paymentStatusLabel: order.payment?.status
+        ? AI_PAYMENT_STATUS_LABELS[order.payment.status] || 'Chưa xác định'
+        : null,
+      items: order.items.map(item => ({
+        productName: item.productName,
+        color: item.color,
+        size: item.size,
+        quantity: item.quantity
+      })),
+      statusHistory: order.statusHistory.map(history => ({
+        status: history.newStatus,
+        statusLabel:
+          AI_ORDER_STATUS_LABELS[history.newStatus] ||
+          'Chưa xác định',
+        changedAt: history.changedAt
+      }))
+    }));
   },
 
 getOrdersForAdmin: async (query) => {

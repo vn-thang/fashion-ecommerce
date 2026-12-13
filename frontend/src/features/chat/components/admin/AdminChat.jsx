@@ -91,7 +91,7 @@ const AdminChat = ({ currentUserId }) => {
       </div>
       <section
         className={`
-          min-w-0 flex-1 flex-col
+          min-h-0 min-w-0 flex-1 flex-col
           lg:flex
           ${showConversationList ? 'hidden' : 'flex'}
         `}
@@ -107,6 +107,7 @@ const AdminChat = ({ currentUserId }) => {
 
             <ChatMessageList
               messages={messages}
+              conversationId={conversation.id}
               currentUserId={currentUserId}
               loading={loading}
               otherUser={conversation.customer}
