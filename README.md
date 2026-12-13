@@ -1,106 +1,177 @@
 # FashionHub
 
-FashionHub là website thương mại điện tử thời trang, gồm cửa hàng dành cho khách hàng và trang quản trị. Dự án sử dụng React/Vite, Node.js/Express, PostgreSQL, Prisma và Redis.
+FashionHub là nền tảng thương mại điện tử thời trang gồm website mua sắm dành cho khách hàng và hệ thống quản trị dành cho Admin, Staff. Dự án hỗ trợ các nghiệp vụ từ khám phá sản phẩm, đặt hàng, thanh toán đến quản lý kho và chăm sóc khách hàng.
 
-## Chức năng chính
+## Công nghệ
 
-- Khách hàng có thể duyệt sản phẩm, quản lý giỏ hàng và địa chỉ, thanh toán VNPay, theo dõi đơn hàng, yêu cầu đổi trả và gửi đánh giá.
-- Đăng ký, xác thực email, quản lý hồ sơ và đổi mật khẩu.
-- Admin quản lý cửa hàng, sản phẩm, danh mục, thương hiệu, đơn hàng, thanh toán, người dùng, đổi trả và đánh giá; Staff được cấp quyền theo chức năng.
-- Quản lý kho hỗ trợ nhập/xuất hàng loạt bằng Excel, điều chỉnh tồn và xem lịch sử giao dịch.
-- Dashboard vận hành và Audit Log hỗ trợ theo dõi tình hình hoạt động, tồn kho và thao tác của nhân viên.
-- RBAC cho Admin, Staff và Customer; quyền của Staff và Customer có thể cấu hình theo chức năng.
-- Mã giảm giá, Flash Sale, thông báo cho khách hàng và nhân viên theo quyền xử lý, cùng chat realtime hỗ trợ khách hàng.
-- Tích hợp VNPay, Firebase Cloud Messaging, Cloudinary và Google Apps Script để gửi email.
+| Thành phần | Công nghệ |
+| --- | --- |
+| Frontend | React, Vite, Tailwind CSS |
+| Backend | Node.js, Express |
+| Cơ sở dữ liệu và ORM | PostgreSQL, Prisma |
+| Cache và dữ liệu tạm thời | Redis |
+| Xác thực và phân quyền | JWT, RBAC |
+| Giao tiếp realtime | Socket.IO |
+| AI | Google Gemini API |
+| Thanh toán | VNPay |
+| Thông báo đẩy | Firebase Cloud Messaging |
+| Lưu trữ hình ảnh | Cloudinary |
+| Email | Google Apps Script |
+| Triển khai | Vercel, Docker |
+
+## Tính năng
+
+### Dành cho khách hàng
+
+- Đăng ký, xác thực email, đăng nhập và quản lý hồ sơ, địa chỉ.
+- Tìm kiếm, lọc và xem thông tin sản phẩm, danh mục, thương hiệu, màu sắc, kích thước và biến thể.
+- Quản lý giỏ hàng, đặt hàng, áp dụng mã giảm giá và thanh toán qua VNPay.
+- Theo dõi đơn hàng, gửi yêu cầu đổi trả và đánh giá sản phẩm.
+- Nhận thông báo về đơn hàng và các hoạt động liên quan; hỗ trợ thông báo đẩy trên thiết bị.
+- Trao đổi realtime với nhân viên qua Live Chat.
+- Sử dụng AI Chatbot để tìm kiếm, so sánh và nhận tư vấn sản phẩm, size, phối đồ; tra cứu chính sách cửa hàng. Khách hàng đã đăng nhập có thể tra cứu đơn hàng thuộc tài khoản của mình.
+
+### Dành cho Admin và Staff
+
+- Quản lý sản phẩm, biến thể, danh mục, thương hiệu, người dùng, đơn hàng, thanh toán, đổi trả, đánh giá, mã giảm giá và Flash Sale.
+- Quản lý tồn kho theo SKU/biến thể: điều chỉnh tồn, theo dõi lịch sử giao dịch, nhập Excel và xuất danh sách SKU hoặc báo cáo tồn kho.
+- Theo dõi dashboard hoạt động và Audit Log.
+- Quản lý quyền truy cập theo vai trò và chức năng. Quyền của Staff và Customer có thể được cấu hình trong phạm vi hệ thống.
+- Theo dõi thống kê AI Chat, lịch sử hội thoại và phản hồi của khách hàng.
+- Nhận thông báo theo quyền xử lý và nghiệp vụ liên quan.
+
+## Kiến trúc tổng quan
+
+```text
+Khách hàng / Admin / Staff
+            |
+            v
+     React + Vite
+            |
+      REST API / Socket.IO
+            |
+            v
+    Node.js + Express
+      /      |       \
+     v       v        v
+PostgreSQL  Redis  Dịch vụ ngoài
+                  Gemini, VNPay,
+                  Firebase, Cloudinary,
+                  Google Apps Script
+```
+
+Backend xử lý nghiệp vụ, xác thực, phân quyền và tích hợp dịch vụ. PostgreSQL lưu dữ liệu chính; Redis phục vụ cache và một số dữ liệu tạm thời.
 
 ## Yêu cầu
 
 - Node.js 22.12 trở lên và npm.
 - Docker Desktop có Docker Compose.
+- Git để lấy mã nguồn.
+
+Kiểm tra công cụ:
+
+```powershell
+node -v
+npm -v
+docker --version
+docker compose version
+```
 
 ## Cấu hình môi trường
 
-Tạo các tệp `.env` cục bộ; không commit chúng lên Git. Giá trị `VITE_*` được đưa vào mã frontend, không dùng cho secret hoặc khóa riêng tư.
+Tạo các tệp `.env` cục bộ theo môi trường sử dụng. Không commit các tệp này hoặc giá trị secret lên Git.
 
-### `.env` ở thư mục gốc
+### Thư mục gốc: `.env`
 
-Docker Compose dùng biến này để tạo PostgreSQL:
+Docker Compose dùng biến sau để khởi tạo PostgreSQL:
 
 ```env
 POSTGRES_PASSWORD=<mat-khau-postgres>
 ```
 
-### `backend/.env`
+### Backend: `backend/.env`
 
-Backend chạy trong Docker Compose nên dùng hostname `postgres` và `redis`:
+Backend chạy trong Docker Compose nên dùng hostname `postgres` và `redis` cho các dịch vụ tương ứng:
 
 ```env
 PORT=3000
 FRONTEND_URL=http://localhost:5173
 DATABASE_URL=postgresql://postgres:<mat-khau-postgres>@postgres:5432/fashion_ecommerce?schema=public
 REDIS_URL=redis://redis:6379
-JWT_ACCESS_SECRET=<chuoi-bi-mat-dai-va-ngau-nhien>
-JWT_REFRESH_SECRET=<chuoi-bi-mat-dai-va-ngau-nhien>
+JWT_ACCESS_SECRET=<chuoi-bi-mat-ngau-nhien>
+JWT_REFRESH_SECRET=<chuoi-bi-mat-ngau-nhien>
+
 FIREBASE_PROJECT_ID=<firebase-project-id>
 FIREBASE_CLIENT_EMAIL=<firebase-service-account-email>
 FIREBASE_PRIVATE_KEY=<firebase-private-key>
+
 GEMINI_API_KEY=<gemini-api-key>
-GEMINI_MODEL=gemini-flash-lite-latest
 ```
 
-Mật khẩu trong `DATABASE_URL` phải khớp với `POSTGRES_PASSWORD`. Backend yêu cầu đủ ba biến Firebase Admin khi khởi động; giữ đúng định dạng xuống dòng của private key.
+Mật khẩu trong `DATABASE_URL` phải khớp với `POSTGRES_PASSWORD`. Backend cần cấu hình Firebase Admin để khởi động; giữ nguyên định dạng xuống dòng của private key.
 
-Cấu hình thêm khi sử dụng:
+Các cấu hình tích hợp khác, chỉ cần thiết khi sử dụng tính năng tương ứng:
 
-- AI chatbot: `GEMINI_API_KEY` và tùy chọn `GEMINI_MODEL`. Khóa Gemini chỉ đặt ở backend, không dùng biến `VITE_*`.
-- Giới hạn chi phí AI: `AI_DAILY_COST_LIMIT_USD`, `AI_COST_PER_1M_INPUT_USD`, `AI_COST_PER_1M_OUTPUT_USD`.
-- Cơ chế gián đoạn nhà cung cấp AI: `AI_PROVIDER_FAILURE_THRESHOLD` và `AI_PROVIDER_COOLDOWN_MS`.
-- Lưu trữ dữ liệu AI: `AI_DATA_RETENTION_DAYS`. Job xóa hội thoại AI cũ chạy hàng ngày lúc 03:00.
+- **AI:** `GEMINI_API_KEY` là khóa cần thiết để gọi Gemini. `GEMINI_MODEL` và các biến `AI_*` dùng để chọn model, cấu hình giới hạn chi phí, cơ chế tạm ngưng khi nhà cung cấp lỗi và thời hạn lưu dữ liệu.
+- **Ảnh:** `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+- **Email:** `EMAIL_APPS_SCRIPT_URL`, `EMAIL_APPS_SCRIPT_SECRET`.
+- **Thanh toán:** các biến `VNPAY_*`.
+- **Đơn hàng và giao hàng mô phỏng:** `ORDER_EXPIRE_MINUTES`, `SHIPPING_SIMULATION_ENABLED`, `SHIPPING_PROCESSING_DELAY_MINUTES`, `SHIPPING_DELIVERY_DELAY_MINUTES`.
 
-- Tải ảnh lên: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+Không đặt khóa Gemini, JWT secret, private key Firebase Admin, Cloudinary secret hoặc VNPay secret trong biến `VITE_*`.
 
-- Gửi email xác thực/đặt lại mật khẩu: `EMAIL_APPS_SCRIPT_URL`, `EMAIL_APPS_SCRIPT_SECRET` (secret tối thiểu 32 ký tự).
+### Frontend: `frontend/.env`
 
-- VNPay: `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL`, `VNPAY_RETURN_URL`, `VNPAY_IPN_URL`, `VNPAY_API`.
-
-- Đơn hàng và mô phỏng giao hàng: `ORDER_EXPIRE_MINUTES`, `SHIPPING_SIMULATION_ENABLED`, `SHIPPING_PROCESSING_DELAY_MINUTES`, `SHIPPING_DELIVERY_DELAY_MINUTES`.
-
-Admin có thể theo dõi thống kê AI và tra cứu phản hồi/hội thoại tại Admin → Quản lý AI Chat. AI chatbot tra cứu đơn hàng trong phạm vi tài khoản khách đã đăng nhập, lưu log hoạt động và nhận đánh giá câu trả lời. 
-
-### `frontend/.env`
-
-Điền cấu hình Firebase Web của dự án và các địa chỉ local:
+Cấu hình Firebase Web và Firebase Cloud Messaging bằng các biến `VITE_FIREBASE_*` mà ứng dụng sử dụng. Đồng thời đặt địa chỉ backend:
 
 ```env
-VITE_FIREBASE_API_KEY=<firebase-web-api-key>
-VITE_FIREBASE_AUTH_DOMAIN=<firebase-auth-domain>
-VITE_FIREBASE_PROJECT_ID=<firebase-project-id>
-VITE_FIREBASE_STORAGE_BUCKET=<firebase-storage-bucket>
-VITE_FIREBASE_MESSAGING_SENDER_ID=<firebase-messaging-sender-id>
-VITE_FIREBASE_APP_ID=<firebase-app-id>
-VITE_FIREBASE_VAPID_KEY=<firebase-web-push-vapid-key>
 VITE_API_URL=http://localhost:3000/api
 VITE_SOCKET_URL=http://localhost:3000
 ```
 
-Khởi động lại Vite sau khi thay đổi biến môi trường frontend.
+Các biến có tiền tố `VITE_` được đưa vào mã frontend khi build, vì vậy không dùng chúng để lưu secret. Khởi động lại Vite sau khi thay đổi môi trường.
 
-## Chạy local
+## Chạy dự án local
 
-Tại thư mục gốc dự án, mở PowerShell và khởi động database, Redis:
+Clone repository, sau đó mở PowerShell tại thư mục gốc dự án. Thay `<repository-url>` bằng URL Git của repository:
+
+```powershell
+git clone <repository-url>
+Set-Location .\fashion-ecommerce
+```
+
+Các lệnh Docker dưới đây chạy từ thư mục gốc repository.
+
+### 1. Khởi động PostgreSQL và Redis
 
 ```powershell
 docker compose up -d postgres redis
+docker compose ps
 ```
 
-Chạy migration rồi khởi động backend:
+PostgreSQL được publish tại cổng `5433` trên máy host. Redis chỉ truy cập trong Docker network.
+
+### 2. Chạy database migration
+
+Đợi PostgreSQL sẵn sàng, sau đó chạy:
 
 ```powershell
 docker compose run --rm --build backend npx prisma migrate deploy
-docker compose up -d backend
 ```
 
-Ở terminal khác, cài dependencies và chạy frontend:
+### 3. Khởi động backend
+
+```powershell
+docker compose up -d backend
+docker compose ps
+```
+
+- API: `http://localhost:3000/api`
+- Tài liệu API: `http://localhost:3000/api-docs`
+
+### 4. Khởi động frontend
+
+Mở terminal mới:
 
 ```powershell
 Set-Location .\frontend
@@ -108,26 +179,33 @@ npm ci
 npm run dev
 ```
 
-Mở URL được Vite hiển thị (thường là `http://localhost:5173`). Backend API ở `http://localhost:3000/api`; tài liệu API ở `http://localhost:3000/api-docs`.
+Truy cập URL Vite hiển thị trong terminal, thường là `http://localhost:5173`.
 
-PostgreSQL được publish tại cổng host `5433`; Redis chỉ truy cập trong Docker network. Để dừng container mà vẫn giữ dữ liệu:
+## Quản lý kho bằng Excel
 
-```powershell
-Set-Location ..
-docker compose down
-```
+Trong **Admin → Quản lý kho**, người dùng có quyền phù hợp có thể:
 
-Những lần chạy tiếp theo, dùng `docker compose up -d` tại thư mục gốc và chạy `npm run dev` trong `frontend`. Migration chỉ cần chạy lại khi có migration mới.
+- Tải file mẫu và nhập dữ liệu theo SKU/biến thể.
+- Xem kết quả kiểm tra dữ liệu trước khi xác nhận nhập.
+- Cộng tồn cho SKU đã có; tạo biến thể hoặc sản phẩm mới từ SKU chưa có nếu dữ liệu hợp lệ.
+- Chọn SKU cần xuất và tải danh sách tương ứng.
+- Tải báo cáo tồn kho hiện tại để đối soát. Tải báo cáo không làm thay đổi tồn kho.
 
-## Nhập và xuất kho bằng Excel
+Các thao tác nhập, xuất và điều chỉnh tồn kho được ghi nhận trong lịch sử giao dịch kho.
 
-Trong Admin → Quản lý kho:
+## AI Chatbot và hỗ trợ khách hàng
 
-- **Nhập Excel**: tải file mẫu, mỗi dòng là một SKU/biến thể. SKU đã có chỉ được cộng tồn; SKU mới có thể tạo biến thể hoặc sản phẩm mới.
-- **Xuất Excel**: xem danh sách SKU/biến thể có sẵn theo từng trang, tích chọn các dòng cần xuất (có thể lọc/tìm nếu muốn), rồi tải file chỉ chứa các SKU đã chọn cùng thông tin sản phẩm và tồn hiện tại.
-- **Tải báo cáo Excel** tải tồn kho hiện tại để đối soát, không làm thay đổi số lượng.
+AI Chatbot sử dụng Google Gemini API và dữ liệu của hệ thống để hỗ trợ tìm kiếm, so sánh, tư vấn sản phẩm, size và phối đồ; đồng thời tra cứu chính sách cửa hàng. Tra cứu đơn hàng chỉ áp dụng trong phạm vi tài khoản khách hàng đã đăng nhập.
 
-## Kiểm tra frontend
+Tại **Admin → Quản lý AI Chat**, Admin có thể theo dõi thống kê, xem hội thoại và phản hồi của khách hàng. Hệ thống ghi nhận hoạt động AI, hỗ trợ cấu hình giới hạn chi phí và thời hạn lưu dữ liệu. Job dọn dẹp hội thoại cũ được lên lịch chạy hằng ngày lúc 03:00.
+
+Live Chat cho phép khách hàng trao đổi realtime với nhân viên hỗ trợ.
+
+## Kiểm tra chất lượng
+
+Chạy các lệnh sau từ thư mục gốc repository:
+
+Frontend:
 
 ```powershell
 Set-Location .\frontend
@@ -135,9 +213,48 @@ npm run lint
 npm run build
 ```
 
+Backend:
+
+```powershell
+Set-Location .\backend
+npm ci
+npm test
+```
+
 ## Triển khai
 
-- **Frontend:** deploy thư mục `frontend` lên Vercel. `frontend/vercel.json` đã cấu hình rewrite cho React Router. Thiết lập các biến `VITE_FIREBASE_*`, `VITE_API_URL` (URL backend kèm `/api`) và `VITE_SOCKET_URL` (origin backend, không kèm `/api`).
-- **Backend:** deploy bằng `backend/Dockerfile` trên dịch vụ hỗ trợ Docker. Cấu hình PostgreSQL, Redis và các biến môi trường production; đặt `FRONTEND_URL` bằng origin frontend để CORS hoạt động. Chạy `npx prisma migrate deploy` với database production trong quy trình release.
+### Frontend
 
-Không đưa secret production vào repository hoặc các biến `VITE_*`.
+Deploy thư mục `frontend` lên Vercel. Cấu hình các biến môi trường Firebase Web `VITE_FIREBASE_*`, cùng `VITE_API_URL` và `VITE_SOCKET_URL`.
+
+- `VITE_API_URL` là URL backend kèm `/api`.
+- `VITE_SOCKET_URL` là origin backend, không kèm `/api`.
+- `frontend/vercel.json` đã cấu hình rewrite cho React Router.
+
+### Backend
+
+Deploy bằng `backend/Dockerfile` trên dịch vụ hỗ trợ Docker. Cấu hình PostgreSQL, Redis, các biến môi trường backend và `FRONTEND_URL` bằng origin của frontend để CORS hoạt động.
+
+Chạy migration trong quy trình release, với `DATABASE_URL` trỏ đến database production:
+
+```bash
+npx prisma migrate deploy
+```
+
+Không commit secret production hoặc đưa secret vào các biến `VITE_*`.
+
+## Dừng dịch vụ local
+
+Tại thư mục gốc, dừng các container nhưng giữ nguyên dữ liệu trong Docker volumes:
+
+```powershell
+docker compose down
+```
+
+Khởi động lại các dịch vụ:
+
+```powershell
+docker compose up -d
+```
+
+Sau đó chạy frontend bằng `npm run dev` trong thư mục `frontend`.
